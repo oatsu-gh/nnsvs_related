@@ -111,6 +111,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
     - [x] `segment_labels` 末尾無音バグ修正 (user 指示, nnsvs `e6c5483`)。末尾ラベルを単独 segment にし、force split 後の末尾ラベル欠落も修正。修正前コードで新テスト 7 件 fail を確認済み。使用箇所は svs.py の segmented synthesis のみ (学習データには影響なし)。`recipes/_common/no2/utils/util.py` の別実装は未変更
     - [x] test_svs (Windows): 8 passed
     - [x] hook 修正 (user 指示, root `7736c8b`): venv パス決め打ちをやめ `uv run --no-sync --project "$CLAUDE_PROJECT_DIR" ruff|npx ...` で実行 (UV_PROJECT_ENVIRONMENT と bin/Scripts の差を uv が吸収)。**WSL 側でも root を fetch/merge して hook を更新し、動作確認してください** (prettier は .gitignore 対象のファイルを無視する点に注意)
+- [x] (WSL) **nnsvs dev の履歴を書き換え済み** (user 指示: 誤 commit した 40 MB を削除。tree は同一、commit hash は ee978f6 以降すべて変更。現 HEAD `6c2e186`)。**Windows 側の nnsvs は `git -C nnsvs fetch wsl && git -C nnsvs reset --hard wsl/dev` で置き換えてください** (Windows 側に未 push の nnsvs commit がないことを先に確認。未 commit の `tests/test_io_hts.py` 変更は退避)。以下の旧 hash (b572a3c, ff94811, e6c5483 等) は無効
 - [x] (WSL) symlink 除去を nnsvs dev に merge: `ff94811` (b572a3c: 全 50 件を実体コピー化 + `tests/test_no_symlinks.py` で元との一致を検査。ff94811: ee978f6 で誤 commit した recipe 生成物 `dump_wavehax/` `train.log` (40 MB) を追跡解除)。WSL で test-48k-world stage 0-6 完走。**Windows 側で `git -C nnsvs fetch wsl && git -C nnsvs merge wsl/dev` して recipe (GPU) を実行してください**
   - 注意: conf は共通 dir のコピーのため、`_common/conf/*` を編集したら各 recipe の conf にも反映すること (test が検出)
 - [x] (WSL) Windows 側 commit (root d589f61 merge, nnsvs e6c5483, wavehax 996f75b) を取り込み済み。hook は WSL でも動作確認済み。
