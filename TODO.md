@@ -218,7 +218,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 ### 保留・順番待ち (2026-12-05)
 
-- [ ] utaupy / PyUtauCli / PyRwu を root 環境に editable で追加 (user 指示。PyUtauCli・PyRwu は subagent 完了後)。ParallelWaveGAN agent が root pyproject/uv.lock を編集中のため、完了後に実施
+- [x] utaupy / PyUtauCli / PyRwu を root 環境に editable で追加
 - [ ] PyUtauCli / PyRwu: Opus subagent 作業中 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
 - [ ] AdamCScheduleFreePlusPaper の実験 (nucleus_timing を Adam / AdamWScheduleFree / RAdamScheduleFree / ScheduleFree+ で比較、namine_ritsu Normal): CPU が空いてから (user 指示)
 - [ ] acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
@@ -229,3 +229,12 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] PyUtauCli (31111aa..a64bc66): ruff / ty 0、pytest 439 passed / 25 skipped (Windows 依存)。packaging 修正 (サブパッケージを含める)。不具合修正 (ListEntry/PrefixMap の共有 mutable、Mode2=False が True、Frq の 24/8bit、`=` を含む行) を `PyUtauCli/CHANGES.md` に記載。要確認 7 件
 - kuresampler の tests 13 件は新版で pass。root ty には `[tool.ty.environment] root` に "PyRwu", "PyUtauCli" が必要。PyRwu の optional psutil は未導入。`PyUtauCli/PyUtauCli/requirements.txt` は 3.9 時代の pin のまま
 - [ ] Windows: PyUtauCli の skip 25 件、Windows 形式の oto エイリアス、VirtualStore 判定、PyRwuIniquity の実起動
+
+### ParallelWaveGAN (branch: dev, 2026-12-06)
+
+- [x] PR#1 (nnsvs/ParallelWaveGAN の nnsvs branch との同期) を merge (f20b22b、conflict は pqmf.py の空行のみ)。dev は nnsvs/nnsvs に 0 behind。kan-bayashi master の 37 commit (black 適用等) は未取り込み (要判断)
+- [x] 3.15 対応、ruff / ty 0 (PWG と nnsvs)、pytest 121 passed (e2c4192..2839be6)。Dataset の Manager pickle バグ (nnsvs 4180f03 と同じ) を修正。hifigan `remove_parametrizations` の TypeError 等の既存バグ修正。nnsvs の PWG config 12 本で出力が修正前と完全一致
+- [ ] **user 作業: GitHub へ push** (推奨 `cd ParallelWaveGAN && git push origin dev:nnsvs`、fast-forward で PR#1 が merged になる)
+- [ ] nnsvs config の既存不整合: `train_parallel_wavegan/hn-sinc-hifigan_sr24k_pwgD_test.yaml` の `melf0vuv` (存在しない引数)、`hn-sinc-hifigan_sr48k_pwgD_test.yaml` の forward 失敗 (jp/zh)
+- [ ] Windows: editable install、pytest 121 件 (spawn)、nnsvs stage 10 (num_workers≥2, allow_cache)、egs の symlink 23 件
+- [x] root 環境: ParallelWaveGAN・utaupy・PyRwu・PyUtauCli をローカル editable に (PyUtauCli の git PyRwu 要求は `override-dependencies` で local に置換、PyWavTool は git)。注意: root を cwd にすると `PyRwu/` dir が namespace package として優先される
