@@ -4,7 +4,10 @@
 #   *.md: prettier --write
 # ruff の設定はファイル位置から解決される (nnsvs は nnsvs/pyproject.toml, 他は global)。
 
-bin="$CLAUDE_PROJECT_DIR/.venv/bin"
+# venv: WSL は .venv/bin、Windows は UV_PROJECT_ENVIRONMENT (.venv-win) の Scripts
+venv="$CLAUDE_PROJECT_DIR/${UV_PROJECT_ENVIRONMENT:-.venv}"
+bin="$venv/bin"
+[ -d "$bin" ] || bin="$venv/Scripts"
 export PATH="$bin:$PATH"
 file=$(sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')
 [ -f "$file" ] || exit 0
