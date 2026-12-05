@@ -222,3 +222,10 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] PyUtauCli / PyRwu: Opus subagent 作業中 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
 - [ ] AdamCScheduleFreePlusPaper の実験 (nucleus_timing を Adam / AdamWScheduleFree / RAdamScheduleFree / ScheduleFree+ で比較、namine_ritsu Normal): CPU が空いてから (user 指示)
 - [ ] acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
+
+### PyRwu / PyUtauCli (branch: dev, 2026-12-06)
+
+- [x] PyRwu (b8b1635..04e1a1e): ruff / ty 0、pytest 129 passed。計算修正 8 件を `PyRwu/CHANGES.md` に記載 (ステレオ offset 2 倍、8bit 符号、24bit 書き出し、frq 周期 44100 固定、B/eb 帯域、vf、P の NaN、**pitchShift の平均 f0 に無声フレームを含めていた → kuresampler の modulation≠0 時の音高が変わる**)。要確認 7 件も同ファイル
+- [x] PyUtauCli (31111aa..a64bc66): ruff / ty 0、pytest 439 passed / 25 skipped (Windows 依存)。packaging 修正 (サブパッケージを含める)。不具合修正 (ListEntry/PrefixMap の共有 mutable、Mode2=False が True、Frq の 24/8bit、`=` を含む行) を `PyUtauCli/CHANGES.md` に記載。要確認 7 件
+- kuresampler の tests 13 件は新版で pass。root ty には `[tool.ty.environment] root` に "PyRwu", "PyUtauCli" が必要。PyRwu の optional psutil は未導入。`PyUtauCli/PyUtauCli/requirements.txt` は 3.9 時代の pin のまま
+- [ ] Windows: PyUtauCli の skip 25 件、Windows 形式の oto エイリアス、VirtualStore 判定、PyRwuIniquity の実起動
