@@ -142,7 +142,11 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   - [ ] 残件 (Windows, WSL の学習終了後に再開): wavehax vocoder recipe (`--vocoder-model nnsvs_world_wavehax_sr48k`, `--synthesis world_gv_wavehax`)、test-48k-llsm recipe、必要なら dev 系 recipe の本格学習
   - [ ] 再開時の注意: WSL 側の nnsvs / pyllsm2 / root の更新を fetch してから作業 (WSL が履歴を書き換えた場合は reset 指示に従う)。pyllsm2 の C 側に変更があれば `. tools/env_msvc.sh` 後に `uv sync` で再 build
 
-### 本格学習 dev-48k-llsm (2026-12-05 開始, 実行中)
+### 本格学習 dev-48k-llsm (2026-12-05 開始, 2026-12-06 05:22 完了 exit=0)
+
+- eval (1 曲) の位相・PSDRES 指標: `.temp/eval_llsm_phase_dev.txt`。best_loss と latest はほぼ同等
+  - 位相: harmonic SNR 7.5 dB (LF baseline 1.6)、phase_dist 1–2 kHz 0.23 (LF 0.66)、4 kHz 以上は LF と同程度 (未学習)
+  - PSDRES: 変動の分散比 0.08–0.13 (平滑化が強い)、acf_dist は all-mean より悪い → 生成方式 (a/b/c) の user 判断待ち (推奨 b)
 
 - recipe: `nnsvs/recipes/nit-song070/dev-48k-llsm` (64153a6)。acoustic `acoustic_nnsvs_llsm_multi_ar_f0` (stream [60,1,1,215], 46.6M params), timelag/duration は `*_vp_mdn`、各 100 epoch。train 25 / dev 5 / eval 1 曲
 - 実行: `PATH=<root>/.venv/bin:$PATH bash run.sh --stage 2 --stop-stage 6`、log は `.temp/dev_llsm.log`。GPU/multiprocessing のため sandbox 外で実行
