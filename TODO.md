@@ -111,6 +111,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
     - [x] `segment_labels` 末尾無音バグ修正 (user 指示, nnsvs `e6c5483`)。末尾ラベルを単独 segment にし、force split 後の末尾ラベル欠落も修正。修正前コードで新テスト 7 件 fail を確認済み。使用箇所は svs.py の segmented synthesis のみ (学習データには影響なし)。`recipes/_common/no2/utils/util.py` の別実装は未変更
     - [x] test_svs (Windows): 8 passed
     - [x] hook 修正 (user 指示, root `7736c8b`): venv パス決め打ちをやめ `uv run --no-sync --project "$CLAUDE_PROJECT_DIR" ruff|npx ...` で実行 (UV_PROJECT_ENVIRONMENT と bin/Scripts の差を uv が吸収)。**WSL 側でも root を fetch/merge して hook を更新し、動作確認してください** (prettier は .gitignore 対象のファイルを無視する点に注意)
+- [ ] (WSL, 着手) Windows 側 commit (root d589f61 merge, nnsvs e6c5483, wavehax 996f75b) を取り込み済み。hook は WSL でも動作確認済み。symlink 除去は nnsvs branch `windows-compat` (worktree `.temp/nnsvs_windows_compat`) で Sonnet が作業中 → 完了後 dev に merge し recipe を再実行
 - [ ] **WSL agent への依頼 (user 指示): nnsvs から symlink をなくす** (Windows は Developer Mode 無効で symlink 不可。Windows 側は編集しない)
   - 対象: `git -C nnsvs ls-files -s | awk '$1==120000'` の 50 件。内訳: recipes の `conf` → `_common/conf/jp_dev_48k_nodyn` 等 (dir, 15 件), icassp2023 派生 recipe の `run.sh` / `conf` / `*.sh` / `README.md` → `../icassp2023-24k-world/...` (21 件), `_common/conf/*` 内の相互参照, `_common/spsvs/*.py` (3), `docs/notebooks`, `nnsvs/bin/conf/prepare_static_features`, `world.yaml` など
   - 方針は WSL agent に任せるが、機能は変えないこと。重複が多い dir (conf) は、コピーより run.sh / config 側で共通 dir を参照する方が保守しやすい可能性あり。コピーを選ぶ場合は元と同期しているか検査する仕組み (test 等) を検討
