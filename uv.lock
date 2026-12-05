@@ -1639,6 +1639,7 @@ requires-dist = [
     { name = "pandoc", marker = "extra == 'docs'" },
     { name = "praat-parselmouth", marker = "extra == 'dev'" },
     { name = "protobuf", marker = "extra == 'dev'", specifier = "<=3.20.1" },
+    { name = "pyllsm2", marker = "extra == 'llsm'" },
     { name = "pyloudnorm" },
     { name = "pysen", marker = "extra == 'lint'" },
     { name = "pysinsy" },
@@ -1659,7 +1660,7 @@ requires-dist = [
     { name = "torchaudio" },
     { name = "types-setuptools", marker = "extra == 'lint'" },
 ]
-provides-extras = ["dev", "docs", "lint", "test"]
+provides-extras = ["dev", "docs", "lint", "test", "llsm"]
 
 [[package]]
 name = "nnsvs-related"
