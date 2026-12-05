@@ -154,3 +154,13 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] nnsvs: e0ad236 でコピーにした 50 件を元の symlink に戻す (元の target 一覧: `.temp/symlinks_orig.txt`)。後から追加した `nit-song070/{test,dev}-48k-llsm/conf` も `_common/conf/jp_dev_48k_nodyn` への symlink にする。`tests/test_no_symlinks.py` は「symlink が切れていない」検査に置き換え
   - 着手条件: nucleus_timing の subagent 完了後 (recipe conf を編集中のため)。conf の中身は同一なので acoustic 学習中でも可
 - [ ] `nnsvs_spec_changes.md` の symlink の項を更新
+
+### 中断メモ (2026-12-05 夜, usage limit のため)
+
+- 裏で継続中 (止めない): dev-48k-llsm recipe stage 4-6 (`.temp/dev_llsm.log`, 約 7 分/epoch, 2026-12-06 朝 6 時頃完了見込み)。完了検知の background wait あり (セッションが切れていたら log 末尾の `exit=` を確認)
+- 中断: nucleus_timing subagent → 状態は `.temp/timing/nucleus_timing_status.md` (subagent が記載)。nnsvs に未 commit の変更あり (`nnsvs/nucleus_timing.py`, `nnsvs/bin/prepare_nucleus_timing.py`, `nnsvs/bin/synthesis.py`, `recipes/_common/spsvs/run_nucleus_timing.sh`, `tests/test_nucleus_timing.py`, conf `train/nucleus_timing/`)
+- 再開手順:
+  1. dev-48k-llsm の完了確認 → `utils/eval_llsm_phase.py` で best_loss.pth / latest.pth を比較し報告
+  2. nucleus_timing を status md から再開 → 評価 (τ 複数と補正なし) → review → commit
+  3. symlink 復元 (案 A) → `nnsvs_spec_changes.md` 更新
+  4. namine_ritsu で nucleus_timing を試すか user に確認
