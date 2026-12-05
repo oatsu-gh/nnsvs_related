@@ -98,5 +98,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] pyllsm2 特徴量: user 決定を `pyllsm2_feature_plan.md` に記録 (案 B, eenv/PSDRES あり, f0_refine ON, 位相予測, Coder は壊れているが無視)。v2 特徴量セット (位相表現) を調査・実測中
 - [x] nnsvs-generate を削除 (32c5d24)。代替は nnsvs-synthesis / nnsvs-gen-static-features
 - [x] ルートを git 化 (branch dev, 534fffa)。既存 .gitignore により CLAUDE.md / TODO.md 等は追跡外
-- [ ] Windows: MSVC でビルドする方針。VS 18 を確認済み。Windows 側は NTFS に別 clone して Claude Code を起動予定
+- [ ] Windows: MSVC でビルドする方針 (zig cc は Windows の setuptools が CC を無視するため不可)。VS 18 を確認済み
+  - Windows 側 clone: `E:\ClaudeCode\nnsvs_related` (WSL の各 repo を remote `wsl` として clone)。Windows 側の Claude Code はここで起動
+  - 手順案: (1) `cl.exe` (C++ build tools) 確認 (2) `uv sync` (pyllsm2 / pysinsy / nnmnkwii / pyworld / pysptk を MSVC で build。libllsm2 は C99 で MSVC 非対応機能があり得る) (3) pytest (4) recipe を Git Bash で stage 0-6 (GPU 学習) (5) 修正は各 repo の dev に commit し、WSL 側で fetch して統合
 - 相談中: Windows 対応 (他作業と並行)
