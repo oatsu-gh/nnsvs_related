@@ -46,7 +46,29 @@ Written by human ↓ (Not allowed to edit)
 - [x] その後、少量のデータで訓練と合成のテストを行ってください。(test-48k-llsm stage 0-6 完走)
 - [ ] その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。(テストは Windows で pass。llsm recipe は未実施)
 
-## Todo: Enunu Training Kit 
+## Todo: ParallelWaveGAN の整備
+
+- [ ] PR#1 のコンフリクトを解消してマージして、behind しているのを追いつかせてください。
+- [ ] ParallelWaveGAN を Python 3.15 で動作させてください。
+- [ ] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- [ ] Windows でも動作するようにしてください。(MSVC で build、テスト 57 件 pass)
+
+## Todo: enunu_training_kit の整備
+
+- Note: NNSVS やニューラルボコーダーのライブラリは、同じプロジェクト内のローカルファイルを使うこと。
+- Info: native nnsvs と異なり、曲名を指定しないので任意の singing database でレシピ実行できます。ただし、model 構造 (layer数等) や optimizer が異なっていて適切でない部分があります。
+- [ ] enunu_training_kit を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
+- [ ] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+
+## Todo: kuresampler の整備
+
+- Note: NNSVS やニューラルボコーダーのライブラリは、同じプロジェクト内のローカルファイルを使うこと。
+- [ ] kuresampler を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
+- [ ] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+
+## AdamCScheduleFreePlusPaper
+
+- ScheduleFree+ を NNSVS / Wavehax で使えるようにしてください。
 
 ---
 
@@ -58,7 +80,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 - [x] ルートに `pyproject.toml` (Python 3.15, dev: ruff / ty / pytest) を作成し `uv sync` 済み (2026-12-05)
 - [ ] 各ライブラリ (wavehax, pyllsm2, nnsvs) を Python 3.15 対応後、ルートに editable 依存として追加する
-- [x] hook: `.claude/settings.json` + `.claude/hooks/format_file.sh` (*.py → ruff fix/format, *.md → prettier) (2026-12-05)
+- [x] hook: `.claude/settings.json` + `.claude/hooks/format_file.sh` (_.py → ruff fix/format, _.md → prettier) (2026-12-05)
 - [x] skill: `.claude/skills/python-check/SKILL.md` (2026-12-05)
 - [x] CUDA: WSL ドライバ (CUDA 13.5) + torch 2.15.0+cu134 (cuDNN 9.26) で GPU 動作確認済み。toolkit (nvcc) は未導入 (sudo 不可, 現状不要) (2026-12-05)
 - [x] `nnsvs/pyproject.toml` に `[tool.ruff]` (global を extend, line-length 88, double quote) を追加 (2026-12-05)
@@ -144,7 +166,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - user 決定: モデル名 `nucleus_timing`、duration 機能も統合。学習 loss に「CV 境界 − ノート開始」ペナルティは入れない (縮小推定と等価で外部調整が妥当)。推論時に MDN σ で拍へ寄せる μ·τ²/(τ²+σ²) を実装し、τ 複数と補正なしを比較する
 - [ ] nucleus_timing 実装 (未 review・未 commit)。評価済み `.temp/timing/eval_results_nucleus.md` (dev+eval CV 母音開始 MAE: nucleus_timing 20.4 ms / bias −3, tac 28.3, 現行 59.6。τ は小さいほど悪化): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
 - UST 系 recipe (namine_ritsu, amaboshi, natsume, ofuton_p, oniku_kurumi, mixed) は `_common/no2/utils/finalize_lab.py` で区間 (フレーズ) ごとにノート頭の音素の平均ずれを補正 (`global_offset_correction: False`, 閾値 10 ms)。同じ `np.abs` バグあり。nucleus_timing を適用する際は曲単位の母音中央値補正にそろえる。UST はノート開始 = 母音開始の慣習で作られている (user 確認)
-- namine_ritsu データ: `/home/oatsu/workspace/data/singing_voice/Ver2NormalSoft統合_ファイル名変更/{Normal,Soft,Ver2}/<曲>/` (wav, lab=音素アライメント mono, ust, musicxml, mid)。集計 `.temp/timing/ritsu_stats.py`
+- namine*ritsu データ: `/home/oatsu/workspace/data/singing_voice/Ver2NormalSoft統合*ファイル名変更/{Normal,Soft,Ver2}/<曲>/`(wav, lab=音素アライメント mono, ust, musicxml, mid)。集計`.temp/timing/ritsu_stats.py`
   - 母音開始 − ノート開始: 中央値 +13/+7/+4 ms、IQR 26/21/19 ms、±20 ms 以内 61/72/73% (Normal/Soft/Ver2)。子音開始は中央値約 −57 ms、IQR 約 52 ms。曲ごとのずれの std 6-8 ms (nit-song070 は 21 ms)
   - → 既存の区間ごとの補正はほぼ子音の先行分そのものを消している。nucleus_timing の前提と一致
   - Ver2 は 76/110 曲で 1 ノート内に複数の母音 (うぉ, ・あ, あっ 等) があり、1 ノート 1 母音の集計から除外。nucleus_timing では trailing として学習可能
@@ -167,3 +189,11 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   2. nucleus_timing を status md から再開 → 評価 (τ 複数と補正なし) → review → commit
   3. symlink 復元 (案 A) → `nnsvs_spec_changes.md` 更新
   4. namine_ritsu で nucleus_timing を試すか user に確認
+
+### kuresampler (branch: dev, 2026-12-05)
+
+- [x] ベース: ローカル `dev` を origin/refactor-wavtool-roundings (最新、main ⊂ dev ⊂ BatchRenderer ⊂ これ の一直線) から作成。origin/dev へ fast-forward 可
+- [x] ruff / ty の解消 (f3fb23d、`convert.nnsvs_to_world` の無声区間 f0 未初期化バグも修正)、3.15 対応 (5607c73: numpy 要件を python_version で分岐、smoke test 13 件)
+- [x] CPU で E2E (resampler / wavtool / unified_engine) を確認
+- [ ] 依存をルート環境に追加するか決定待ち (utaupy, send2trash, colored-traceback, PyRwu, PyWavTool, PyUtauCli, usfgan)。PyUtauCli (サブパッケージが入らない) と usfgan (setup.py が pip/distutils を使う) はそのままでは install 不可。現在は `.temp/kuresampler_deps` 等で代用。ty root に `"kuresampler"` 追加が必要
+- [ ] Windows 確認: 3.12 embed で requirements (numpy<2)、UTAU からの実呼び出し、server、CUDA、`kuresampler.py` 経路、`~/.config/ruff/ruff.toml` の有無
