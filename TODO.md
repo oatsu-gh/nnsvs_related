@@ -158,7 +158,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 ### 中断メモ (2026-12-05 夜, usage limit のため)
 
 - 裏で継続中 (止めない): dev-48k-llsm recipe stage 4-6 (`.temp/dev_llsm.log`, 約 7 分/epoch, 2026-12-06 朝 6 時頃完了見込み)。完了検知の background wait あり (セッションが切れていたら log 末尾の `exit=` を確認)
-- 中断: nucleus_timing subagent → 状態は `.temp/timing/nucleus_timing_status.md` (subagent が記載)。nnsvs に未 commit の変更あり (`nnsvs/nucleus_timing.py`, `nnsvs/bin/prepare_nucleus_timing.py`, `nnsvs/bin/synthesis.py`, `recipes/_common/spsvs/run_nucleus_timing.sh`, `tests/test_nucleus_timing.py`, conf `train/nucleus_timing/`)
+- 中断: nucleus_timing subagent は停止済み (未レビュー) → 状態は `.temp/timing/nucleus_timing_status.md`。完了待ちの監視も停止済み。nnsvs に未 commit の変更あり (`nnsvs/nucleus_timing.py`, `nnsvs/bin/prepare_nucleus_timing.py`, `nnsvs/bin/synthesis.py`, `recipes/_common/spsvs/run_nucleus_timing.sh`, `tests/test_nucleus_timing.py`, conf `train/nucleus_timing/`)
 - 再開手順:
   1. dev-48k-llsm の完了確認 → `utils/eval_llsm_phase.py` で best_loss.pth / latest.pth を比較し報告
   2. nucleus_timing を status md から再開 → 評価 (τ 複数と補正なし) → review → commit
