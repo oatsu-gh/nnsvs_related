@@ -115,8 +115,29 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] (WSL) symlink 除去を nnsvs dev に merge: `ff94811` (b572a3c: 全 50 件を実体コピー化 + `tests/test_no_symlinks.py` で元との一致を検査。ff94811: ee978f6 で誤 commit した recipe 生成物 `dump_wavehax/` `train.log` (40 MB) を追跡解除)。WSL で test-48k-world stage 0-6 完走。**Windows 側で `git -C nnsvs fetch wsl && git -C nnsvs merge wsl/dev` して recipe (GPU) を実行してください**
   - 注意: conf は共通 dir のコピーのため、`_common/conf/*` を編集したら各 recipe の conf にも反映すること (test が検出)
 - [x] (WSL) Windows 側 commit (root d589f61 merge, nnsvs e6c5483, wavehax 996f75b) を取り込み済み。hook は WSL でも動作確認済み。
+- [x] (Windows agent, 2026-12-05) 履歴書き換え後の nnsvs dev (`6c2e186`) に reset 済み (旧 dev は Windows 側 branch `backup/dev-before-rewrite` に退避)。root `8e6c745` / pyllsm2 `92f3e90` も ff merge、`uv sync` OK
+  - [x] Windows fix: nnsvs `e3ad6b0` — `llsm.srand` で `ctypes.util.find_library("c")` が Windows では None → `CDLL(None)` の TypeError で test_llsm 3 件失敗していた。None を skip (ucrtbase で seed 再現性も確認)。**WSL 側で `git fetch win && git merge win/dev` 等で取り込んでください**
+  - [x] pytest (Windows, GPU): nnsvs/tests 577 passed (test_svs, test_no_symlinks, test_llsm 含む), pyllsm2 57 passed
+  - [x] recipe (Windows, GPU, Git Bash): nit-song070 test-48k-world stage 0-6 完走 (`RUNNING_TEST_RECIPES=1`, `--timelag-model timelag_test --duration-model duration_test --acoustic-model acoustic_nnsvs_world_test`, venv は `.venv-win/Scripts/activate`)。合成 wav 2 件 (48 kHz, 31 s, finite)。データは WSL の downloads をコピー
+  - [ ] 未実施 (Windows): wavehax vocoder recipe, test-48k-llsm recipe
 - [ ] **WSL agent への依頼 (user 指示): nnsvs から symlink をなくす** (Windows は Developer Mode 無効で symlink 不可。Windows 側は編集しない)
   - 対象: `git -C nnsvs ls-files -s | awk '$1==120000'` の 50 件。内訳: recipes の `conf` → `_common/conf/jp_dev_48k_nodyn` 等 (dir, 15 件), icassp2023 派生 recipe の `run.sh` / `conf` / `*.sh` / `README.md` → `../icassp2023-24k-world/...` (21 件), `_common/conf/*` 内の相互参照, `_common/spsvs/*.py` (3), `docs/notebooks`, `nnsvs/bin/conf/prepare_static_features`, `world.yaml` など
   - 方針は WSL agent に任せるが、機能は変えないこと。重複が多い dir (conf) は、コピーより run.sh / config 側で共通 dir を参照する方が保守しやすい可能性あり。コピーを選ぶ場合は元と同期しているか検査する仕組み (test 等) を検討
   - 完了条件: symlink 0 件、WSL で nnsvs tests と nit-song070 test recipe (stage 0-6) が従来どおり通る。commit 後、この TODO に hash を記載 → Windows 側で fetch して recipe (GPU) を実行する
 - 相談中: Windows 対応 (他作業と並行)
+
+### 本格学習 dev-48k-llsm (2026-12-05 開始, 実行中)
+
+- recipe: `nnsvs/recipes/nit-song070/dev-48k-llsm` (64153a6)。acoustic `acoustic_nnsvs_llsm_multi_ar_f0` (stream [60,1,1,215], 46.6M params), timelag/duration は `*_vp_mdn`、各 100 epoch。train 25 / dev 5 / eval 1 曲
+- 実行: `PATH=<root>/.venv/bin:$PATH bash run.sh --stage 2 --stop-stage 6`、log は `.temp/dev_llsm.log`。GPU/multiprocessing のため sandbox 外で実行
+- [x] stage 0-1 (特徴量) 完了
+- [x] 修正 (nnsvs 4180f03): Python 3.14+ の Linux は DataLoader worker が forkserver → `Dataset` の `Manager` が pickle 不可で timelag 学習が失敗。proxy のみ保持に変更 + 回帰テスト
+- [x] stage 2 timelag (16 秒, loss 1.80), stage 3 duration (22 秒, loss 0.91) 完了
+- [ ] stage 4 acoustic: 約 7 分/epoch (train 17 batch × 約 20 秒 + dev 約 1 分) → 100 epoch で約 11-12 時間、2026-12-06 朝 6 時頃完了見込み
+  - 遅さの原因 (推定): F0 の `BiLSTMResF0NonAttentiveDecoder` が reduction 4 で時間方向に逐次計算。GPU 使用率 24%。dev-48k-world と同構成なので llsm 固有ではない
+- [ ] stage 5-6 合成 (config は `*_eval_checkpoint: latest.pth`)
+- [ ] 評価: `utils/eval_llsm_phase.py` で `best_loss.pth` と `latest.pth` を比較 (位相は LF baseline 比、PSDRES は全平均 baseline 比)。dev は 5 曲で loss がぶれやすく、loss は全 stream 合計で位相品質と一致しないため指標で選ぶ
+- [ ] 評価後: PSDRES 生成方式 (a) GV/MS postfilter (b) 帯域ごと std と AR を予測しサンプリング (推奨) (c) MDN サンプリング を決定
+- [ ] 後日 (承認済み): layer-0/1 直接学習、K=64 vs 128 比較。neural vocoder の llsm 対応は user 指示待ち
+- early stopping は全モデル未実装 (best_loss.pth と latest.pth を保存するのみ)。必要なら patience 方式を追加可能 (user 未決定)
+- 次の話題 (user): timelag / duration モデルの仕様変更の議論

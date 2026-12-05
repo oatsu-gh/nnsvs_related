@@ -19,3 +19,24 @@ DEBUGLOG.md
 __pycache__/
 .pytest_cache/
 .claude/settings.local.json
+
+# sandbox が作る空の placeholder
+/.bash_profile
+/.bashrc
+/.claude/agents
+/.claude/commands
+/.claude/launch.json
+/.claude/loop.md
+/.claude/output-styles
+/.claude/routines
+/.claude/scheduled_tasks.json
+/.claude/workflows
+/.gitconfig
+/.gitmodules
+/.idea
+/.mcp.json
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc
