@@ -1682,6 +1682,7 @@ dev = [
     { name = "praat-parselmouth" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "tensorboard" },
     { name = "ty" },
     { name = "ziglang" },
 ]
@@ -1703,6 +1704,7 @@ dev = [
     { name = "praat-parselmouth", specifier = ">=0.4.7" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "tensorboard", specifier = ">=2.20.0" },
     { name = "ty" },
     { name = "ziglang", specifier = ">=0.17.1" },
 ]

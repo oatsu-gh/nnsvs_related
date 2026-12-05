@@ -19,6 +19,7 @@ dev = [
     "praat-parselmouth>=0.4.7",
     "pytest",
     "ruff",
+    "tensorboard>=2.20.0",
     "ty",
     "ziglang>=0.17.1",
 ]

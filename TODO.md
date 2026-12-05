@@ -140,7 +140,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   - 原因: `_common/db/nit-song070/data_prep.py` の曲ごとの global offset 補正 (平均 −45 ms) が子音の先行を消し、timelag が先行を学習しない。曲ごとの実オフセット (母音開始の曲中央値 std 21 ms) も存在 → 新方式は母音開始から offset を推定する
   - バグ: 同ファイルの timelag 除外判定が `np.abs` 後に (−20, 19) と比較 (実質 ±20 frame 超を除外)
 - user 決定: モデル名 `nucleus_timing`、duration 機能も統合。学習 loss に「CV 境界 − ノート開始」ペナルティは入れない (縮小推定と等価で外部調整が妥当)。推論時に MDN σ で拍へ寄せる μ·τ²/(τ²+σ²) を実装し、τ 複数と補正なしを比較する
-- [ ] nucleus_timing 実装 (Opus subagent, CPU, 未 commit): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
+- [ ] nucleus_timing 実装 (未 review・未 commit)。評価済み `.temp/timing/eval_results_nucleus.md` (dev+eval CV 母音開始 MAE: nucleus_timing 20.4 ms / bias −3, tac 28.3, 現行 59.6。τ は小さいほど悪化): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
 - UST 系 recipe (namine_ritsu, amaboshi, natsume, ofuton_p, oniku_kurumi, mixed) は `_common/no2/utils/finalize_lab.py` で区間 (フレーズ) ごとにノート頭の音素の平均ずれを補正 (`global_offset_correction: False`, 閾値 10 ms)。同じ `np.abs` バグあり。nucleus_timing を適用する際は曲単位の母音中央値補正にそろえる。UST はノート開始 = 母音開始の慣習で作られている (user 確認)
 - namine_ritsu データ: `/home/oatsu/workspace/data/singing_voice/Ver2NormalSoft統合_ファイル名変更/{Normal,Soft,Ver2}/<曲>/` (wav, lab=音素アライメント mono, ust, musicxml, mid)。集計 `.temp/timing/ritsu_stats.py`
   - 母音開始 − ノート開始: 中央値 +13/+7/+4 ms、IQR 26/21/19 ms、±20 ms 以内 61/72/73% (Normal/Soft/Ver2)。子音開始は中央値約 −57 ms、IQR 約 52 ms。曲ごとのずれの std 6-8 ms (nit-song070 は 21 ms)
