@@ -63,7 +63,17 @@
 2. `test-48k-llsm` recipe の stage 0–6 (小モデル) が NaN なく学習・合成できること。
 3. pytest (`tests/test_llsm.py`) + ruff / ty。
 
-## 要判断事項
+## user の決定 (2026-12-05)
+
+- pyllsm2 は optional 依存。将来 GPL を許容して配布する場合は、通常の nnsvs ではなく別プロジェクト (例: nnsvs-with-llsm2) として公開する。
+- Rd / VT: 案 B (全調波包絡 H と Rd を予測し、VT を導出)。
+- eenv / PSDRES: 含める。f0_refine: ON。設定値: AI に一任。
+- **位相は予測する** (LLSM に切り替える最大の理由)。LF モデルからの再構成は baseline 扱い。
+- pyllsm2 の `Coder` は壊れているが修正しない (無視して numpy で符号化を実装)。
+- 雑音モデルのアクセス方法 (raw ffi / pyllsm2 に property 追加) は比較の上で決定。
+- → 上記を反映した v2 特徴量セットを調査・実測中 (`.temp/llsm_v2/`)。
+
+## 要判断事項 (初版)
 
 1. ライセンス: pyllsm2 / libllsm2 は GPL-3 (特許出願中の記載あり)。NNSVS は MIT → pyllsm2 を optional 依存にしてよいか。
 2. 雑音モデルへのアクセス: nnsvs 側で raw ffi (pyllsm2 無変更) か、pyllsm2 に `psd` 等の property を追加するか。
