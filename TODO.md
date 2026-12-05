@@ -142,3 +142,10 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - user 決定: モデル名 `nucleus_timing`、duration 機能も統合。学習 loss に「CV 境界 − ノート開始」ペナルティは入れない (縮小推定と等価で外部調整が妥当)。推論時に MDN σ で拍へ寄せる μ·τ²/(τ²+σ²) を実装し、τ 複数と補正なしを比較する
 - [ ] nucleus_timing 実装 (Opus subagent, CPU, 未 commit): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
 - [ ] 前後関係の調整モデル (user 提案): nucleus_timing の残差の隣接ノート相関を測ってから判断 (案: 自己回帰 / 2 段目の調整モデル)
+
+### symlink の復元 (user 決定: 案 A, 2026-12-05)
+
+- Windows は開発者モードを有効化済み (user)。Windows 側 clone は `git config core.symlinks true` 後に checkout し直す必要あり
+- [ ] nnsvs: e0ad236 でコピーにした 50 件を元の symlink に戻す (元の target 一覧: `.temp/symlinks_orig.txt`)。後から追加した `nit-song070/{test,dev}-48k-llsm/conf` も `_common/conf/jp_dev_48k_nodyn` への symlink にする。`tests/test_no_symlinks.py` は「symlink が切れていない」検査に置き換え
+  - 着手条件: nucleus_timing の subagent 完了後 (recipe conf を編集中のため)。conf の中身は同一なので acoustic 学習中でも可
+- [ ] `nnsvs_spec_changes.md` の symlink の項を更新
