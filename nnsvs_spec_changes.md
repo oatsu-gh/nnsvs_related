@@ -1,0 +1,105 @@
+# NNSVS 仕様変更一覧
+
+この文書は、もとの NNSVS からの仕様変更を一覧にしたものです。
+
+- **比較元:** taroushirani/nnsvs の Wavehax 対応 fork (`d14e64e`)。fork より前の upstream (nnsvs/nnsvs 0.1.1) との差分は、末尾の節にまとめました。
+- **比較先:** nnsvs repo の `dev` branch (`4180f03`) と、作業中で未 commit の変更です。
+- **記号:**
+  - ⚠ 出力や動作が変わる変更
+  - ➕ 追加 (既存の動作は変わらない)
+  - ➖ 削除
+  - 🔧 内部の修正 (仕様は変わらない)
+
+## 1. 動作・出力が変わる変更
+
+|     | 変更                                                               | commit  | 影響                                                                                                                                                                                                 |
+| --- | ------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⚠   | SPSVS の入力 clip が実際に効くようにした                           | e92c881 | `gen.force_clip_input_features` が nnsvs 独自の `MinMaxScaler` を判定できず、clip されていなかった。修正後は学習範囲外の入力が clip されるため、合成結果が変わることがある (user 指示: 正常動作優先) |
+| ⚠   | `pad_inference` が不要な pad をしない                              | e92c881 | 長さが `reduction_factor` で割り切れるときに余分な pad をしていた。推論結果がわずかに変わる                                                                                                          |
+| ⚠   | `FFConvLSTM` / `ResSkipF0FFConvLSTM` が `bidirectional` 引数に従う | e92c881 | 従来は常に双方向だった。既定値は `True` のままなので、既存の config と checkpoint は同じ動作                                                                                                         |
+| ⚠   | `segment_labels` が末尾の無音を落とさない                          | 7362406 | 末尾の無音を必ず 1 つの segment として出す。使用箇所は svs.py の分割合成だけで、学習データには影響しない                                                                                             |
+| ⚠   | `fit_scaler` に `min_std` (標準偏差の下限) を追加                  | 6c2e186 | opt-in。既定は無効で、使うのは llsm だけ                                                                                                                                                             |
+
+## 2. 追加機能
+
+|     | 変更                                               | commit           | 内容                                                                                                                                                                                                                                                                                                                          |
+| --- | -------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ➕  | schedulefree optimizer に対応                      | 59f494d          | `nnsvs.optimizers` が torch.optim と schedulefree を公開する。学習の各 phase で `optimizer.train()` / `eval()` を自動で切り替える。`schedulefree` を必須依存に追加した。oatsu-gh/nnsvs@enunu-python312 からの移植                                                                                                             |
+| ➕  | wavehax の `checkpoints/` 配置に対応               | 527d712          | `load_vocoder` と `synthesis.sh` が、upstream wavehax の `<expdir>/checkpoints/` も探す                                                                                                                                                                                                                                       |
+| ➕  | 音響特徴量 `feature_type: llsm` (libllsm2)         | 6c2e186          | stream は `[hmc 60 \| lf0 1 \| vuv 1 \| src 215]`。src は Rd、位相 (cos/sin、64 倍音)、雑音 PSD、PSDRES、eenv。合成時の VT は H − LF(Rd) − lip で求める。追加したもの: `nnsvs/llsm.py`、`LLSMAcousticSource`、gen/svs/train_util/bin の llsm 分岐、synthesis 設定 `llsm_gv`、`utils/eval_llsm_phase.py` (位相・PSDRES の指標) |
+| ➕  | 依存の extra `llsm`                                | 6c2e186          | `pip install nnsvs[llsm]` で pyllsm2 が入る。**pyllsm2 は GPL-3 なので optional にした**                                                                                                                                                                                                                                      |
+| ➕  | recipe `nit-song070/test-48k-llsm`、`dev-48k-llsm` | 6c2e186, 64153a6 | llsm 用。`dev-48k-llsm` は AR-F0 multistream で、postfilter はない                                                                                                                                                                                                                                                            |
+| ➕  | 学習時の評価で llsm の指標を記録                   | 6c2e186          | `eval_llsm_model` が位相と PSDRES の指標を出す                                                                                                                                                                                                                                                                                |
+
+## 3. 削除
+
+|     | 変更                                                    | commit  | 理由・代替                                                                                                                                                                                                                 |
+| --- | ------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ➖  | `nnsvs-generate` (`bin/generate.py` と `conf/generate`) | e59ecbb | 削除済みの `NpyFileSource` に依存していて壊れており、どの recipe も使っていなかった。代わりに `nnsvs-synthesis` と `nnsvs-gen-static-features` を使う                                                                      |
+| ➖  | repo 内の symlink をすべて廃止                          | e0ad236 | Windows (Developer Mode 無効) では symlink を作れないため、実体のコピーに置き換えた。`tests/test_no_symlinks.py` がコピーと元の一致を検査する。**`_common/conf/*` を編集したら、各 recipe の conf のコピーも更新すること** |
+
+## 4. バグ修正 (本来の仕様どおりに直したもの)
+
+すべて e92c881 で、回帰テストは `tests/test_bug_regressions.py` と `tests/test_model_bug_fixes.py` にあります。
+
+- **postfilter:**
+  - `MultistreamPostFilter` の 5 stream 分岐で `vib` が未定義だった。
+  - `MultistreamConv2dPostFilter` に `inference` がなかった。
+- **uSFGAN:** generator の既定値の key 名が間違っていた (正しくは `conv_layers`)。
+- **diffsinger:**
+  - `PitchExtractorWrapper` が存在しない属性を参照していた。
+  - `Swish` の backward に誤りがあった。
+- **bin:**
+  - `prepare_static_features` の戻り値の unpack が間違っていた。
+  - `gen_static_features` の MDN 関数の呼び出しで引数が足りなかった。
+  - `train_postfilter` で、vocoder を読むときの引数が足りず、adversarial loss の mask が `D_real_` を参照していた (正しくは `D_fake_`)。
+- **DP/DDP:** 学習時に `has_residual_lf0_prediction` などで AttributeError が出ていた。
+- **svs.py:** `config.yaml` の存在チェックが常に真になっていた。
+- **その他:**
+  - `check_resf0_config` の警告の書式が間違っていた。
+  - `opencpop2nnsvs` で `utt_id` が未定義だった。
+  - NEUTRINO 互換の `run_api` のエラー処理を直した。
+  - test recipe の config 名を直した。
+
+## 5. 環境・互換性 (仕様は変わらない)
+
+|     | 変更                                                                                                                   | commit                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 🔧  | Python 3.15 で動作するようにした                                                                                       | b6305dc–527d712                    |
+| 🔧  | ruff 設定を追加 (88 桁、ダブルクォート、D 系は無視) し、全関数に型注釈を付けた。ruff と ty の違反は 0 件               | b6305dc, de60fb7, a1646ec, 527d712 |
+| 🔧  | `torch.cuda.amp` を `torch.amp` に置き換えた。`librosa.resample` は keyword 引数で呼ぶようにした                       | 527d712                            |
+| 🔧  | Python 3.14 以降の forkserver で、`Dataset` のキャッシュ (`allow_cache: true` 時) が pickle できなかった問題を修正した | 4180f03                            |
+| 🔧  | recipe の生成物 (`dump_wavehax/`、`train.log`) を .gitignore に追加し、履歴からも削除した                              | 65e28db                            |
+
+## 6. 作業中 (未 commit): タイミングモデル `nucleus_timing`
+
+既存の timelag と duration は残したまま、config で切り替えられる新しい方式として追加します。
+
+- **基準の変更:**
+  - 従来: ノート頭の音素 (多くは子音) の始まりを予測していた。
+  - 新方式: 母音の始まり (CV 境界) を、楽譜のノート開始からのずれとして予測する。
+- **1 つのモデルに統合:** timelag と duration の 2 つを、音素単位の 1 つの MDN モデルにまとめる。音素の役割ごとに予測する量を変える。
+  - 子音: 長さ
+  - 母音 (音節の中心): ノート開始からのずれ
+  - 母音の後に続く音素: ノートの残り時間に対する割合
+- **比率による長さの調整 (rescale) をやめる:** 境界は予測値から直接決まる。
+- **曲ごとのずれの補正:** 母音の始まりのずれの曲ごとの中央値で、録音と楽譜のずれだけを除く。子音を拍より前に出す歌い方は残る。
+- **子音の食い込みの上限 r:** 子音が前のノートを食う割合を r 以下に制限する。r は学習データから決める。
+- **推論時に拍へ寄せる調整:** 出力を μ·τ²/(τ²+σ²) にする。σ は MDN が出す予測の不確かさ。τ で強さを変えられ、無効にもできる。学習時の loss にはペナルティを足さない。
+- **後回しにしたもの:** ENUNU と pack 形式への対応。
+
+## 7. 変更していない既知の問題
+
+- **`recipes/_common/db/nit-song070/data_prep.py` の全体のずれ補正:** 曲ごとに、ノート頭の音素の始まりの平均 (平均 −45 ms) だけ楽譜をずらしている。この補正が子音を拍より前に出す傾向を消すため、timelag は子音を前に出すことを学習しない。
+- **同じファイルの除外判定:** ずれを `np.abs` で絶対値にしてから (−20, 19) の範囲と比べているため、実際には「±20 フレームを超えるずれのノートを除外」として動いている。
+- **recipe 既定の duration の学習量:** `dev-48k-*` の既定 (100 epoch、StepLR 20) は、nit-song070 (25 曲、4 step/epoch) では学習不足になる。
+- **uSFGAN の `ResidualBlocks` と pe.py の `ConvBlock`:** 原典と同じ実装なので、変更していない。
+
+## 付録: fork (taroushirani/nnsvs) が upstream 0.1.1 から加えていた変更
+
+- `fe901db`: Python 3.13 に対応した。
+  - hydra-core を 1.3 系に更新した。
+  - `setuptools<81` に固定した。
+  - `pkg_resources` を使わないようにした。
+- `c66bc7f`: NumPy 2.0 と matplotlib の非互換を直した。matplotlib の固定は外した。
+- `2206ba4`, `b779644`, `275b791`: Wavehax vocoder に対応した (学習と推論)。
