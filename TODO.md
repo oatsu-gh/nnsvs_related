@@ -183,9 +183,9 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 ### symlink の復元 (user 決定: 案 A, 2026-12-05)
 
 - Windows は開発者モードを有効化済み (user)。Windows 側 clone は `git config core.symlinks true` 後に checkout し直す必要あり
-- [ ] nnsvs: e0ad236 でコピーにした 50 件を元の symlink に戻す (元の target 一覧: `.temp/symlinks_orig.txt`)。後から追加した `nit-song070/{test,dev}-48k-llsm/conf` も `_common/conf/jp_dev_48k_nodyn` への symlink にする。`tests/test_no_symlinks.py` は「symlink が切れていない」検査に置き換え
+- [x] nnsvs: e0ad236 でコピーにした 50 件を元の symlink に戻す (元の target 一覧: `.temp/symlinks_orig.txt`)。後から追加した `nit-song070/{test,dev}-48k-llsm/conf` も `_common/conf/jp_dev_48k_nodyn` への symlink にする。`tests/test_no_symlinks.py` は「symlink が切れていない」検査に置き換え → 8123815 (51 件。mixed の dangling link は復元せず)
   - 着手条件: nucleus_timing の subagent 完了後 (recipe conf を編集中のため)。conf の中身は同一なので acoustic 学習中でも可
-- [ ] `nnsvs_spec_changes.md` の symlink の項を更新
+- [x] `nnsvs_spec_changes.md` の symlink の項を更新
 
 ### 中断メモ (2026-12-05 夜, usage limit のため)
 

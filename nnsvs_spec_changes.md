@@ -36,7 +36,7 @@
 |     | 変更                                                    | commit  | 理由・代替                                                                                                                                                                                                                 |
 | --- | ------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ➖  | `nnsvs-generate` (`bin/generate.py` と `conf/generate`) | e59ecbb | 削除済みの `NpyFileSource` に依存していて壊れており、どの recipe も使っていなかった。代わりに `nnsvs-synthesis` と `nnsvs-gen-static-features` を使う                                                                      |
-| ➖  | repo 内の symlink をすべて廃止                          | e0ad236 | Windows (Developer Mode 無効) では symlink を作れないため、実体のコピーに置き換えた。`tests/test_no_symlinks.py` がコピーと元の一致を検査する。**`_common/conf/*` を編集したら、各 recipe の conf のコピーも更新すること** |
+| ➖  | repo 内の symlink の廃止 (撤回済み)                      | e0ad236, 8123815 | e0ad236 で実体のコピーに置き換えたが、8123815 で symlink に戻した。**Windows では Developer Mode を有効にし、`git config core.symlinks true` を設定してから clone / checkout すること** (既存 clone は設定後に `git checkout -- .` し直す)。`tests/test_symlinks.py` が切れた symlink がないことを検査する |
 
 ## 4. バグ修正 (本来の仕様どおりに直したもの)
 
