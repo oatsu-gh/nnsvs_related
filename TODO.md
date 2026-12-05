@@ -98,33 +98,18 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] pyllsm2 特徴量: user 決定を `pyllsm2_feature_plan.md` に記録 (案 B, eenv/PSDRES あり, f0_refine ON, 位相予測, Coder は壊れているが無視)。v2 実装完了: pyllsm2 雑音モデル property (92f3e90), nnsvs `feature_type: llsm` (8d13021)。GPU テスト 579 passed、test-48k-llsm recipe stage 0-6 完走、`utils/eval_llsm_phase.py` で位相・PSDRES 指標を出力。test 用小モデルでは位相は LF baseline 未満・PSDRES 分散比 0.001 (想定どおり平均に寄る) → 次: 本格学習で評価、PSDRES の生成方式 (a/b/c) 決定、layer-0/1 直接学習・K=128 比較実験
 - [x] nnsvs-generate を削除 (32c5d24)。代替は nnsvs-synthesis / nnsvs-gen-static-features
 - [x] ルートを git 化 (branch dev, 534fffa)。既存 .gitignore により CLAUDE.md / TODO.md 等は追跡外
-- [ ] Windows: MSVC でビルドする方針 (zig cc は Windows の setuptools が CC を無視するため不可)。VS 18 を確認済み
-  - Windows 側 clone: `E:\ClaudeCode\nnsvs_related` (WSL の各 repo を remote `wsl` として clone)。Windows 側の Claude Code はここで起動
-  - 手順案: (1) `cl.exe` (C++ build tools) 確認 (2) `uv sync` (pyllsm2 / pysinsy / nnmnkwii / pyworld / pysptk を MSVC で build。libllsm2 は C99 で MSVC 非対応機能があり得る) (3) pytest (4) recipe を Git Bash で stage 0-6 (GPU 学習) (5) 修正は各 repo の dev に commit し、WSL 側で fetch して統合
-  - [x] (Windows agent, 2026-12-05) 結果: 手順 (1)-(3) 完了、(4) は symlink 問題で未着手。WSL 側で `git fetch wsl` ではなく、Windows clone を remote 追加して fetch してください (例: `git remote add win /mnt/e/ClaudeCode/nnsvs_related/<repo>`)
-    - commit: root `977363c` (tools/env_msvc.sh, hook の venv 自動判別), wavehax `996f75b` (extract_features の list パスを Windows 区切りで置換できない不具合), nnsvs `8004097` (tests/test_io_hts.py: user 依頼で io/hts.py のテスト追加)
-    - build: `. tools/env_msvc.sh` (vcvars64 取り込み + DISTUTILS_USE_SDK; setuptools<81 は VS 18 を自動検出できない) → `uv sync`。venv は `UV_PROJECT_ENVIRONMENT=.venv-win` (user 環境変数)。libllsm2/pyllsm2 は MSVC でそのまま build 可
-    - praat-parselmouth 0.4.7 は同梱 pybind11 2.6.2 が MSVC 14.52 (v145) で C2440 → `CMAKE_GENERATOR_TOOLSET=v143` (env_msvc.sh で設定済み) で build 可
-    - torch 2.15.0+cu134 で CUDA 利用可 (RTX 4070 Ti SUPER)
-    - pytest (Windows, GPU): nnsvs/tests 493 passed + 6 xfailed (test_svs 除外), tests/ 9 passed, pyllsm2 53 passed。ルートから 3 つ同時に渡すと `tests` package 名が衝突するため suite ごとに実行
-    - ruff global 設定: Windows の ruff は `~/ruff.toml` も `~/.config/ruff` も user config として読まない → `~/.config/ruff/ruff.toml` (nnsvs の extend 先) と `%APPDATA%\ruff\ruff.toml` (前者を extend) を作成
-    - [x] `segment_labels` 末尾無音バグ修正 (user 指示, nnsvs `e6c5483`)。末尾ラベルを単独 segment にし、force split 後の末尾ラベル欠落も修正。修正前コードで新テスト 7 件 fail を確認済み。使用箇所は svs.py の segmented synthesis のみ (学習データには影響なし)。`recipes/_common/no2/utils/util.py` の別実装は未変更
-    - [x] test_svs (Windows): 8 passed
-    - [x] hook 修正 (user 指示, root `7736c8b`): venv パス決め打ちをやめ `uv run --no-sync --project "$CLAUDE_PROJECT_DIR" ruff|npx ...` で実行 (UV_PROJECT_ENVIRONMENT と bin/Scripts の差を uv が吸収)。**WSL 側でも root を fetch/merge して hook を更新し、動作確認してください** (prettier は .gitignore 対象のファイルを無視する点に注意)
-- [x] (WSL) **nnsvs dev の履歴を書き換え済み** (user 指示: 誤 commit した 40 MB を削除。tree は同一、commit hash は ee978f6 以降すべて変更。現 HEAD `6c2e186`)。**Windows 側の nnsvs は `git -C nnsvs fetch wsl && git -C nnsvs reset --hard wsl/dev` で置き換えてください** (Windows 側に未 push の nnsvs commit がないことを先に確認。未 commit の `tests/test_io_hts.py` 変更は退避)。以下の旧 hash (b572a3c, ff94811, e6c5483 等) は無効
-- [x] (WSL) symlink 除去を nnsvs dev に merge: `ff94811` (b572a3c: 全 50 件を実体コピー化 + `tests/test_no_symlinks.py` で元との一致を検査。ff94811: ee978f6 で誤 commit した recipe 生成物 `dump_wavehax/` `train.log` (40 MB) を追跡解除)。WSL で test-48k-world stage 0-6 完走。**Windows 側で `git -C nnsvs fetch wsl && git -C nnsvs merge wsl/dev` して recipe (GPU) を実行してください**
-  - 注意: conf は共通 dir のコピーのため、`_common/conf/*` を編集したら各 recipe の conf にも反映すること (test が検出)
-- [x] (WSL) Windows 側 commit (root d589f61 merge, nnsvs e6c5483, wavehax 996f75b) を取り込み済み。hook は WSL でも動作確認済み。
-- [x] (Windows agent, 2026-12-05) 履歴書き換え後の nnsvs dev (`6c2e186`) に reset 済み (旧 dev は Windows 側 branch `backup/dev-before-rewrite` に退避)。root `8e6c745` / pyllsm2 `92f3e90` も ff merge、`uv sync` OK
-  - [x] Windows fix: nnsvs `e3ad6b0` — `llsm.srand` で `ctypes.util.find_library("c")` が Windows では None → `CDLL(None)` の TypeError で test_llsm 3 件失敗していた。None を skip (ucrtbase で seed 再現性も確認)。**WSL 側で `git fetch win && git merge win/dev` 等で取り込んでください**
-  - [x] pytest (Windows, GPU): nnsvs/tests 577 passed (test_svs, test_no_symlinks, test_llsm 含む), pyllsm2 57 passed
-  - [x] recipe (Windows, GPU, Git Bash): nit-song070 test-48k-world stage 0-6 完走 (`RUNNING_TEST_RECIPES=1`, `--timelag-model timelag_test --duration-model duration_test --acoustic-model acoustic_nnsvs_world_test`, venv は `.venv-win/Scripts/activate`)。合成 wav 2 件 (48 kHz, 31 s, finite)。データは WSL の downloads をコピー
-  - [ ] 未実施 (Windows): wavehax vocoder recipe, test-48k-llsm recipe
-- [ ] **WSL agent への依頼 (user 指示): nnsvs から symlink をなくす** (Windows は Developer Mode 無効で symlink 不可。Windows 側は編集しない)
-  - 対象: `git -C nnsvs ls-files -s | awk '$1==120000'` の 50 件。内訳: recipes の `conf` → `_common/conf/jp_dev_48k_nodyn` 等 (dir, 15 件), icassp2023 派生 recipe の `run.sh` / `conf` / `*.sh` / `README.md` → `../icassp2023-24k-world/...` (21 件), `_common/conf/*` 内の相互参照, `_common/spsvs/*.py` (3), `docs/notebooks`, `nnsvs/bin/conf/prepare_static_features`, `world.yaml` など
-  - 方針は WSL agent に任せるが、機能は変えないこと。重複が多い dir (conf) は、コピーより run.sh / config 側で共通 dir を参照する方が保守しやすい可能性あり。コピーを選ぶ場合は元と同期しているか検査する仕組み (test 等) を検討
-  - 完了条件: symlink 0 件、WSL で nnsvs tests と nit-song070 test recipe (stage 0-6) が従来どおり通る。commit 後、この TODO に hash を記載 → Windows 側で fetch して recipe (GPU) を実行する
-- 相談中: Windows 対応 (他作業と並行)
+- [ ] **Windows 対応 (2026-12-05 中断中: WSL の学習で GPU/CPU 負荷が高いため user 指示で一時停止)**
+  - 環境: clone `E:\ClaudeCode\nnsvs_related` (各 repo の remote `wsl` = WSL 側)。WSL 側からは Windows clone を remote 追加して fetch (例: `git remote add win /mnt/e/ClaudeCode/nnsvs_related/<repo>`)
+  - build: Git Bash で `. tools/env_msvc.sh` → `uv sync`。env_msvc.sh は vcvars64 取り込み + `DISTUTILS_USE_SDK` (setuptools<81 は VS 18 を自動検出不可) + `CMAKE_GENERATOR_TOOLSET=v143` (praat-parselmouth 同梱 pybind11 2.6.2 が MSVC 14.52 で C2440)。venv は `UV_PROJECT_ENVIRONMENT=.venv-win` (user 環境変数)。libllsm2/pyllsm2 含め全 C 拡張が MSVC で build 可。torch 2.15.0+cu134 で CUDA 可 (RTX 4070 Ti SUPER)
+  - ruff global 設定: Windows の ruff は `~/ruff.toml` を読まない → `~/.config/ruff/ruff.toml` (nnsvs の extend 先) と `%APPDATA%\ruff\ruff.toml` (前者を extend) を作成
+  - hook: `uv run --no-sync --project "$CLAUDE_PROJECT_DIR" ruff|npx ...` で venv を解決 (root `7736c8b`, WSL でも確認済み)。prettier は .gitignore 対象を無視
+  - 現在の Windows 側 HEAD: root `8e6c745`, nnsvs `e3ad6b0`, wavehax `996f75b`, pyllsm2 `92f3e90` (すべて dev, 未 commit 変更なし)。nnsvs は履歴書き換え後の `6c2e186` に reset 済み、旧 dev は Windows 側 branch `backup/dev-before-rewrite` (不要なら削除可)
+  - Windows 側 commit (WSL 取り込み済み): wavehax `996f75b` (extract_features の list パスが Windows 区切りで置換できない), nnsvs `test_io_hts.py` 追加 + `segment_labels` 末尾無音バグ修正 (user 指示; 使用箇所は svs.py の segmented synthesis のみ。`recipes/_common/no2/utils/util.py` の別実装は未変更)
+  - symlink 除去は WSL で完了 (全 50 件を実体コピー化, `tests/test_no_symlinks.py`)。`_common/conf/*` を編集したら各 recipe の conf にも反映すること
+  - 確認済み (Windows, GPU): pytest nnsvs/tests 577 passed (test_svs / test_no_symlinks / test_llsm 含む), tests/ 9 passed, pyllsm2 57 passed (`tests` package 名が衝突するため suite ごとに実行)。recipe nit-song070 test-48k-world stage 0-6 完走 (`RUNNING_TEST_RECIPES=1 ./run.sh --stage 0 --stop-stage 6 --timelag-model timelag_test --duration-model duration_test --acoustic-model acoustic_nnsvs_world_test`, 事前に `source .venv-win/Scripts/activate`。データは WSL の downloads をコピー)
+  - [ ] **WSL 側で取り込み**: nnsvs `e3ad6b0` (`llsm.srand` が Windows で `find_library("c")` = None → TypeError。None を skip、ucrtbase で seed 再現性も確認)
+  - [ ] 残件 (Windows, WSL の学習終了後に再開): wavehax vocoder recipe (`--vocoder-model nnsvs_world_wavehax_sr48k`, `--synthesis world_gv_wavehax`)、test-48k-llsm recipe、必要なら dev 系 recipe の本格学習
+  - [ ] 再開時の注意: WSL 側の nnsvs / pyllsm2 / root の更新を fetch してから作業 (WSL が履歴を書き換えた場合は reset 指示に従う)。pyllsm2 の C 側に変更があれば `. tools/env_msvc.sh` 後に `uv sync` で再 build
 
 ### 本格学習 dev-48k-llsm (2026-12-05 開始, 実行中)
 
@@ -149,4 +134,9 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - データ根拠 (nit-song070, CV ノート 2753 個, `.temp/timing/onset_stats.py`): ノート開始からのずれ 子音開始 中央値 −55 ms / IQR 60 ms、母音開始 +20 ms / IQR 40 ms。母音開始のずれ ≈ −32 ms + 0.64 × 子音長。前のノートが短いと子音が短い (72 vs 84 ms)
 - 設計案: 2 出力 (母音開始のずれ, 子音長) の note 単位 MDN、境界を直接構成 (rescale 不要)、ノート内の分配のみ既存 duration、子音が前の母音を食う割合に上限 r
 - user 決定: 既存と混同しないようモデル名を変更 (名前は未決定) / ENUNU 対応は後で / 先に評価
-- [ ] 評価スクリプト `.temp/timing/eval_timing.py` (subagent 作業中): 現行 / 現行+timing_auto_correct / 母音をノート開始に置く baseline を dev+eval で比較 (母音開始誤差, 子音開始・子音長誤差, リズム指標)
+- [x] 評価スクリプト `.temp/timing/eval_timing.py` (`--model_suffix _long` で再学習モデル)。結果 `.temp/timing/eval_results_long.md`
+  - recipe の duration は約 400 step で学習不足 (全音素 ~30 frame)。`exp/yoko/{timelag,duration}_vp_mdn_long` に 1000 epoch (StepLR 200) で CPU 再学習 (GPU は acoustic と同時で OOM)
+  - dev+eval CV 母音開始 MAE: 現行 60 ms (bias +58), 現行+tac 28 (−22), 母音=ノート開始 baseline 28 (−22)。子音長 MAE は 3 者とも約 20 ms
+  - 原因: `_common/db/nit-song070/data_prep.py` の曲ごとの global offset 補正 (平均 −45 ms) が子音の先行を消し、timelag が先行を学習しない。曲ごとの実オフセット (母音開始の曲中央値 std 21 ms) も存在 → 新方式は母音開始から offset を推定する
+  - バグ: 同ファイルの timelag 除外判定が `np.abs` 後に (−20, 19) と比較 (実質 ±20 frame 超を除外)
+- 決定待ち: モデル名 (`onset` 単体は timelag と紛らわしい → nucleus 系)、duration 機能の新モデルへの統合 (ノート内分配が必要なのは約 7% のノートのみ)
