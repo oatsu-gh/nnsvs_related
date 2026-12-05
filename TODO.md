@@ -1,0 +1,102 @@
+# NNSVS TODOs
+
+Claude Code でやりたいこと
+
+---
+
+Written by human ↓ (Not allowed to edit)
+
+---
+
+## Todo (事前準備): hooks/skills の整備 (完了次第この行は消します)
+
+- ubuntu に cuda をセットアップして下さい。
+- hook: Python 作成・編集時は ruff での lint & format (fixall) を自動実行
+- hook: Markdown 作成・編集時は Prettier での format を自動実行
+- skill: `python-check` Python のタスク完了時は `ruff check` `ty <project>` `pytest` を実行しして、警告とエラーをすべて解決する。
+
+## Todo: Wavehax の整備
+
+- [Wavehax](https://github.com/chomeyama/wavehax) とは、高品質なニューラルボコーダーです。
+- Wavehax を Python 3.15 で動作させてください。
+- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- その後、Windows でも動作するようにしてください。
+
+## Todo: pyllsm2 の整備
+
+- [pyllsm2](https://github.com/yjzxkxdn/Python-Wrapper-for-Llsm2-Vocoder) とは、[libllsm2](https://github.com/Sleepwalking/libllsm2) という音声分析・合成ライブラリの Python wrapper です。
+- pyllsm2 を Python 3.15 で動作させてください。
+- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- Windows でも動作するようにしてください。
+
+## Todo: NNSVS の整備
+
+- [NNSVS](https://github.com/nnsvs/nnsvs) とは、ニューラルネットワーク音声合成のライブラリです。
+- Wavehax Vocoder 対応済みのフォーク (https://github.com/taroushirani/nnsvs/tree/wavehax-support) から作業を始めます。
+- NNSVS を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
+- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- その後、少量のデータで訓練と合成のテストを行ってください。
+- その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。
+
+## Todo: NNSVS の機能追加
+
+- acoustic モデルにおいて、[PyWorld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder) 特徴量の代わりに [pyllsm2](https://github.com/yjzxkxdn/Python-Wrapper-for-Llsm2-Vocoder) の特徴量を使用して、訓練と合成を行えるようにしてください。
+  - その際、高品質な合成を行うために、libllsm2 の長所である layer-0, layer-1 の機能を有効活用してください。
+- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- その後、少量のデータで訓練と合成のテストを行ってください。
+- その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。
+
+---
+
+Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を、完了/未完了をチェックリスト形式で箇条書きで簡潔に記載してください。
+
+---
+
+## TODOs
+
+- [x] ルートに `pyproject.toml` (Python 3.15, dev: ruff / ty / pytest) を作成し `uv sync` 済み (2026-12-05)
+- [ ] 各ライブラリ (wavehax, pyllsm2, nnsvs) を Python 3.15 対応後、ルートに editable 依存として追加する
+- [x] hook: `.claude/settings.json` + `.claude/hooks/format_file.sh` (*.py → ruff fix/format, *.md → prettier) (2026-12-05)
+- [x] skill: `.claude/skills/python-check/SKILL.md` (2026-12-05)
+- [x] CUDA: WSL ドライバ (CUDA 13.5) + torch 2.15.0+cu134 (cuDNN 9.26) で GPU 動作確認済み。toolkit (nvcc) は未導入 (sudo 不可, 現状不要) (2026-12-05)
+- [x] `nnsvs/pyproject.toml` に `[tool.ruff]` (global を extend, line-length 88, double quote) を追加 (2026-12-05)
+
+### Wavehax (branch: dev)
+
+- [x] ルート環境に editable 追加。pyworld (git), h5py (nightly), setuptools<81 を `pyproject.toml` で解決。C 拡張は `. tools/env.sh` (zig cc) で build
+- [x] `tests/wavehax/` (generator/discriminator forward, CLI pipeline e2e) が Python 3.15 + GPU で pass
+- [x] ruff / ty の警告解消 (c22bc2b)。既知の既存バグ: `modules/stft.py` の `griffin_lim` は呼ぶと失敗 (未使用), `train.py` は空 DataLoader で NameError
+- [ ] Windows 対応 (user 指示で skip)
+
+### pyllsm2 (branch: dev)
+
+- [x] ルート環境に editable 追加。C 側プロトタイプ欠如 (clang/GCC14+ で build 失敗) と setter の use-after-free を修正 (8112d26)
+- [x] tests: 53 passed (praat-parselmouth も zig で build して dev 依存に追加)
+- [x] ruff / ty: 0 件 (168e78e)。requires-python を >=3.12 に変更 (type 文を使用)
+- [ ] Windows 対応 (user 指示で skip)
+
+### 再開時の共通メモ
+
+- 一時ファイル (ログ、作業用スクリプト) は `.temp/` に置く (user 指示)。commit helper: `.temp/gcommit.sh <repo> <msg>`
+- 各ライブラリは `dev` branch で作業し commit する (git user 未設定のため `GIT_AUTHOR_*`/`GIT_COMMITTER_*` 環境変数で oatsu を指定)
+- C 拡張の build 前に `. tools/env.sh` (zig cc wrapper: `tools/zig_cc/`)。system に gcc なし、sudo 不可
+- uv はルートで実行 (サブフォルダで `uv run` すると別 project 扱い)。`uv add` は `--no-workspace --editable`
+- sandbox: `~/.cache` は書き込み可。CUDA は sandbox 内から見えない。GPU / multiprocessing が必要なものは `excludedCommands` (`uv run pytest tests/wavehax/test_pipeline.py`, `uv run wavehax-*`, `uv run nnsvs-*`) と完全一致させて実行
+- 3.15 wheel なし: h5py (nightly index), pyworld (git), pysptk (sdist build), praat-parselmouth / nnmnkwii / pysinsy (未検証, nnsvs で必要)
+- pyllsm2 の setup.py 等を変更すると `uv run` が再 build する → 常に `. tools/env.sh` してから uv を使う
+- nnsvs: ルート環境に `nnsvs[dev]` + ParallelWaveGAN (nnsvs fork, git) を追加済み。nnmnkwii / pysinsy は zig で build (cc wrapper で C への -std=c++ を除去)
+- nnsvs の小規模学習データ: `recipes/nit-song070/test-48k-world/downloads/` に HTS-demo_NIT-SONG070-F001 展開済み (https で取得)
+- nnsvs: tests 441 件中 pass (test_mdn は CPU でのみ seed 依存で失敗、GPU では pass。test_svs は network 要)
+- nnsvs: nit-song070 test recipe の stage 0-6 (WORLD 合成) 完走。config の `acoustic_test` は存在しないため `--acoustic-model acoustic_nnsvs_world_test` を指定
+- nnsvs: schedulefree 対応を oatsu-gh/nnsvs@enunu-python312 から移植 (59f494d)。RAdamScheduleFree で学習確認済み
+- [x] nnsvs: wavehax vocoder の学習・合成・pack・SPSVS API を確認。`RUNNING_TEST_RECIPES=1 --vocoder-model nnsvs_world_wavehax_sr48k`、合成は `--synthesis world_gv_wavehax`。upstream wavehax の `checkpoints/` 配置に対応 (2adeefe)
+- [x] nnsvs lint: D 系は無視 (1f523ba, user 指示「ANN は実施、D は任意」)。ruff / ty 0 件 (2adeefe)。抑制は理由付きで約 190 箇所 (pyworld 型なし等)
+- [x] ty: ルート `pyproject.toml` の `[tool.ty.environment] root` で各 project を source root に指定 (`./wavehax` dir による shadowing 回避)
+- [x] tests: GPU で 448 passed (nnsvs/tests + tests/, neutrino 2 件は除外)
+- nnsvs 既知の既存バグ (未修正, lint 中に発見): `MultistreamPostFilter.forward` の 5 stream 分岐で `vib` 未定義 / usfgan HnUSFGAN generator の既定 `conv_blocks` (正: `conv_layers`) / usfgan `ResidualBlocks.forward` が skips を捨てる / `MultistreamConv2dPostFilter` に `inference` なし / diffsinger `PitchExtractorWrapper.forward` が存在しない `self.pitch_extractor` を参照 / pe.py `ConvBlock` の `norm="ln"` 分岐に到達不能 / `bin/gen_static_features.py` が `mdn_get_most_probable_sigma_and_mu` を引数 1 個で呼ぶ / FFConvLSTM 系が `bidirectional=True` 固定 / `pad_inference` が割り切れる長さでも余分に pad / `bin/generate.py` が存在しない `NpyFileSource` を import / `bin/prepare_static_features.py` が `get_world_stream_info` の戻り値を 2 つに unpack / `bin/train_postfilter.py` の `load_vocoder` 呼び出し引数不足 (pretrained vocoder 指定時に失敗)・adversarial loss mask が `D_real_` を参照 / `gen.force_clip_input_features` が nnsvs の MinMaxScaler を判定できず SPSVS で clip されない / `svs.py` の `assert model_dir / "config.yaml"` が常に真 / DDP 時に `has_residual_lf0_prediction` 等が AttributeError / `check_resf0_config` の logger 書式誤り / `utils/sv56_inplace.py` の librosa.resample 位置引数 (修正済み)
+- [x] 既知の既存バグ修正 (cd038ae)。GPU で全テスト pass、recipe 再実行 OK。SPSVS の入力 clip は有効化 (user 指示: 正常動作優先)。uSFGAN ResidualBlocks / pe.py ConvBlock は原典と同一のため未変更。他の recipe の欠落 config は配布者の個人ファイルとして無視
+- [ ] pyllsm2 特徴量: user 決定を `pyllsm2_feature_plan.md` に記録 (案 B, eenv/PSDRES あり, f0_refine ON, 位相予測, Coder は壊れているが無視)。v2 特徴量セット (位相表現) を調査・実測中
+- [x] nnsvs-generate を削除 (32c5d24)。代替は nnsvs-synthesis / nnsvs-gen-static-features
+- [x] ルートを git 化 (branch dev, 534fffa)。既存 .gitignore により CLAUDE.md / TODO.md 等は追跡外
+- [ ] Windows: MSVC でビルドする方針。VS 18 を確認済み。Windows 側は NTFS に別 clone して Claude Code を起動予定
+- 相談中: Windows 対応 (他作業と並行)
