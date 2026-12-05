@@ -16,6 +16,9 @@ DEBUGLOG.md
 /ParallelWaveGAN/
 /enunu_training_kit/
 /kuresampler/
+/utaupy/
+/PyUtauCli/
+/PyRwu/
 
 # 一時ファイル・キャッシュ・個人設定
 /.temp/
