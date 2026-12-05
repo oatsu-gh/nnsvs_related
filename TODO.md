@@ -141,3 +141,12 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] 後日 (承認済み): layer-0/1 直接学習、K=64 vs 128 比較。neural vocoder の llsm 対応は user 指示待ち
 - early stopping は全モデル未実装 (best_loss.pth と latest.pth を保存するのみ)。必要なら patience 方式を追加可能 (user 未決定)
 - 次の話題 (user): timelag / duration モデルの仕様変更の議論
+
+### タイミングモデルの仕様変更 (2026-12-05 議論中)
+
+- 課題: 現行 timelag/duration はリズム感に欠け、timing_auto_correct (ENUNU plugin) での補正が必須
+- 方針 (user 提案): 子音と母音の境界を基準にする。[must] 母音開始 − ノート開始 のモデル、[must] 子音長のモデル、[optional] 直前ノートの長さを参照して子音長を調整
+- データ根拠 (nit-song070, CV ノート 2753 個, `.temp/timing/onset_stats.py`): ノート開始からのずれ 子音開始 中央値 −55 ms / IQR 60 ms、母音開始 +20 ms / IQR 40 ms。母音開始のずれ ≈ −32 ms + 0.64 × 子音長。前のノートが短いと子音が短い (72 vs 84 ms)
+- 設計案: 2 出力 (母音開始のずれ, 子音長) の note 単位 MDN、境界を直接構成 (rescale 不要)、ノート内の分配のみ既存 duration、子音が前の母音を食う割合に上限 r
+- user 決定: 既存と混同しないようモデル名を変更 (名前は未決定) / ENUNU 対応は後で / 先に評価
+- [ ] 評価スクリプト `.temp/timing/eval_timing.py` (subagent 作業中): 現行 / 現行+timing_auto_correct / 母音をノート開始に置く baseline を dev+eval で比較 (母音開始誤差, 子音開始・子音長誤差, リズム指標)
