@@ -12,6 +12,7 @@ constraints = [
     { name = "h5py", specifier = ">=3.17.0.dev0", index = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple" },
     { name = "setuptools", specifier = "<81" },
 ]
+overrides = [{ name = "pyrwu", editable = "PyRwu" }]
 
 [[package]]
 name = "absl-py"
@@ -1670,7 +1671,10 @@ dependencies = [
     { name = "nnsvs", extra = ["dev"] },
     { name = "parallel-wavegan" },
     { name = "pyllsm2" },
+    { name = "pyrwu" },
+    { name = "pyutaucli" },
     { name = "torch" },
+    { name = "utaupy" },
     { name = "wavehax" },
 ]
 
@@ -1692,7 +1696,10 @@ requires-dist = [
     { name = "nnsvs", extras = ["dev"], editable = "nnsvs" },
     { name = "parallel-wavegan", editable = "ParallelWaveGAN" },
     { name = "pyllsm2", editable = "Python-Wrapper-for-Llsm2-Vocoder" },
+    { name = "pyrwu", editable = "PyRwu" },
+    { name = "pyutaucli", editable = "PyUtauCli" },
     { name = "torch", specifier = ">=2.15", index = "https://download.pytorch.org/whl/cu134" },
+    { name = "utaupy", editable = "utaupy" },
     { name = "wavehax", editable = "wavehax" },
 ]
 
@@ -2072,6 +2079,7 @@ dependencies = [
     { name = "kaldiio" },
     { name = "librosa" },
     { name = "matplotlib" },
+    { name = "packaging" },
     { name = "protobuf" },
     { name = "pyyaml" },
     { name = "setuptools" },
@@ -2093,6 +2101,7 @@ requires-dist = [
     { name = "kaldiio", specifier = ">=2.14.1" },
     { name = "librosa", specifier = ">=0.8.0" },
     { name = "matplotlib", specifier = ">=3.1.0" },
+    { name = "packaging" },
     { name = "protobuf" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=3.3.0" },
     { name = "pyyaml", specifier = ">=3.12" },
@@ -2419,6 +2428,25 @@ wheels = [
 ]
 
 [[package]]
+name = "pyrwu"
+version = "0.0.3+kuresampler"
+source = { editable = "PyRwu" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pyworld" },
+    { name = "scipy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy" },
+    { name = "psutil", marker = "extra == 'iniquity'" },
+    { name = "pyworld" },
+    { name = "scipy" },
+]
+provides-extras = ["iniquity"]
+
+[[package]]
 name = "pysinsy"
 version = "0.0.5"
 source = { registry = "https://pypi.org/simple" }
@@ -2494,6 +2522,30 @@ sdist = { url = "https://files.pythonhosted.org/packages/7e/c0/c753d487a83d873f6
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl", hash = "sha256:ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91", size = 32585, upload-time = "2026-11-16T10:40:37.119Z" },
 ]
+
+[[package]]
+name = "pyutaucli"
+version = "0.0.1"
+source = { editable = "PyUtauCli" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pyrwu" },
+    { name = "pywavtool" },
+    { name = "pyworld" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy" },
+    { name = "pyrwu", git = "https://github.com/oatsu-gh/PyRwu?rev=kuresampler" },
+    { name = "pywavtool", git = "https://github.com/oatsu-gh/PyWavTool" },
+    { name = "pyworld" },
+]
+
+[[package]]
+name = "pywavtool"
+version = "0.0.1"
+source = { git = "https://github.com/oatsu-gh/PyWavTool#093ed1591ee071e0efbfe1a88cf8678acb261bdc" }
 
 [[package]]
 name = "pywin32"
@@ -3212,6 +3264,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "utaupy"
+version = "1.22.1"
+source = { editable = "utaupy" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.4.2" },
+    { name = "ruff", specifier = ">=0.17.6" },
+    { name = "ty", specifier = ">=1.2.0" },
 ]
 
 [[package]]

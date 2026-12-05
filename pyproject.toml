@@ -4,6 +4,9 @@ version = "0.1.0"
 description = "Workspace for NNSVS, Wavehax and pyllsm2"
 requires-python = ">=3.15"
 dependencies = [
+    "utaupy",
+    "pyrwu",
+    "pyutaucli",
     "nnsvs[dev]",
     "parallel-wavegan>=0.5.5",
     "pyllsm2",
@@ -28,6 +31,8 @@ dev = [
 package = false
 # pysptk/pyworld/nnmnkwii が実行時に pkg_resources を import するため
 constraint-dependencies = ["setuptools<81", "h5py>=3.17.0.dev0"]
+# PyUtauCli が git の PyRwu を要求するが、ローカル editable を使う
+override-dependencies = ["pyrwu"]
 
 # h5py: Python 3.15 用 wheel は nightly のみ
 [[tool.uv.index]]
@@ -51,6 +56,10 @@ wavehax = { path = "wavehax", editable = true }
 parallel-wavegan = { path = "ParallelWaveGAN", editable = true }
 pyllsm2 = { path = "Python-Wrapper-for-Llsm2-Vocoder", editable = true }
 nnsvs = { path = "nnsvs", editable = true }
+# kuresampler の依存 (ローカルの oatsu-gh repo を使う)
+utaupy = { path = "utaupy", editable = true }
+pyrwu = { path = "PyRwu", editable = true }
+pyutaucli = { path = "PyUtauCli", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
