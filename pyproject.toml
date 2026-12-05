@@ -47,8 +47,8 @@ h5py = { index = "scientific-python-nightly" }
 # PyPI に Python 3.15 用 wheel / sdist がないため git から build する
 pyworld = { git = "https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder" }
 wavehax = { path = "wavehax", editable = true }
-# nnsvs の CI と同じく、ParallelWaveGAN は nnsvs 用 fork を使う
-parallel-wavegan = { git = "https://github.com/nnsvs/ParallelWaveGAN", branch = "nnsvs" }
+# nnsvs 用 fork (oatsu-gh/ParallelWaveGAN, branch dev) をローカルで使う
+parallel-wavegan = { path = "ParallelWaveGAN", editable = true }
 pyllsm2 = { path = "Python-Wrapper-for-Llsm2-Vocoder", editable = true }
 nnsvs = { path = "nnsvs", editable = true }
 
@@ -59,4 +59,14 @@ markers = ["slow: 学習などを含む時間のかかるテスト"]
 
 [tool.ty.environment]
 # サブフォルダ名 (wavehax など) が同名 package を namespace package として隠さないよう、各 project の source root を明示
-root = ["wavehax", "nnsvs", "Python-Wrapper-for-Llsm2-Vocoder", "."]
+root = [
+    "wavehax",
+    "nnsvs",
+    "Python-Wrapper-for-Llsm2-Vocoder",
+    "ParallelWaveGAN",
+    ".",
+]
+
+[tool.ty.src]
+# 例示用 notebook (TensorFlow 変換など) は検査対象外
+exclude = ["ParallelWaveGAN/notebooks"]
