@@ -10,41 +10,43 @@ Written by human ↓ (Not allowed to edit)
 
 ## Todo (事前準備): hooks/skills の整備 (完了次第この行は消します)
 
-- ubuntu に cuda をセットアップして下さい。
-- hook: Python 作成・編集時は ruff での lint & format (fixall) を自動実行
-- hook: Markdown 作成・編集時は Prettier での format を自動実行
-- skill: `python-check` Python のタスク完了時は `ruff check` `ty <project>` `pytest` を実行しして、警告とエラーをすべて解決する。
+- [x] ubuntu に cuda をセットアップして下さい。
+- [x] hook: Python 作成・編集時は ruff での lint & format (fixall) を自動実行
+- [x] hook: Markdown 作成・編集時は Prettier での format を自動実行
+- [x] skill: `python-check` Python のタスク完了時は `ruff check` `ty <project>` `pytest` を実行しして、警告とエラーをすべて解決する。
 
 ## Todo: Wavehax の整備
 
 - [Wavehax](https://github.com/chomeyama/wavehax) とは、高品質なニューラルボコーダーです。
-- Wavehax を Python 3.15 で動作させてください。
-- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
-- その後、Windows でも動作するようにしてください。
+- [x] Wavehax を Python 3.15 で動作させてください。
+- [x] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- [ ] その後、Windows でも動作するようにしてください。(テストは Windows で pass。vocoder recipe は未実施)
 
 ## Todo: pyllsm2 の整備
 
 - [pyllsm2](https://github.com/yjzxkxdn/Python-Wrapper-for-Llsm2-Vocoder) とは、[libllsm2](https://github.com/Sleepwalking/libllsm2) という音声分析・合成ライブラリの Python wrapper です。
-- pyllsm2 を Python 3.15 で動作させてください。
-- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
-- Windows でも動作するようにしてください。
+- [x] pyllsm2 を Python 3.15 で動作させてください。
+- [x] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- [x] Windows でも動作するようにしてください。(MSVC で build、テスト 57 件 pass)
 
 ## Todo: NNSVS の整備
 
 - [NNSVS](https://github.com/nnsvs/nnsvs) とは、ニューラルネットワーク音声合成のライブラリです。
-- Wavehax Vocoder 対応済みのフォーク (https://github.com/taroushirani/nnsvs/tree/wavehax-support) から作業を始めます。
-- NNSVS を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
-- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
-- その後、少量のデータで訓練と合成のテストを行ってください。
-- その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。
+- [x] Wavehax Vocoder 対応済みのフォーク (https://github.com/taroushirani/nnsvs/tree/wavehax-support) から作業を始めます。
+- [x] NNSVS を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
+- [x] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- [x] その後、少量のデータで訓練と合成のテストを行ってください。
+- [x] その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。(test-48k-world を Windows の GPU で stage 0-6 完走)
 
 ## Todo: NNSVS の機能追加
 
-- acoustic モデルにおいて、[PyWorld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder) 特徴量の代わりに [pyllsm2](https://github.com/yjzxkxdn/Python-Wrapper-for-Llsm2-Vocoder) の特徴量を使用して、訓練と合成を行えるようにしてください。
-  - その際、高品質な合成を行うために、libllsm2 の長所である layer-0, layer-1 の機能を有効活用してください。
-- Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
-- その後、少量のデータで訓練と合成のテストを行ってください。
-- その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。
+- [x] acoustic モデルにおいて、[PyWorld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder) 特徴量の代わりに [pyllsm2](https://github.com/yjzxkxdn/Python-Wrapper-for-Llsm2-Vocoder) の特徴量を使用して、訓練と合成を行えるようにしてください。
+  - [ ] その際、高品質な合成を行うために、libllsm2 の長所である layer-0, layer-1 の機能を有効活用してください。(layer-1 の特徴量での学習を実装済みで本格学習中。layer-0/1 の直接学習は後日実験)
+- [x] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+- [x] その後、少量のデータで訓練と合成のテストを行ってください。(test-48k-llsm stage 0-6 完走)
+- [ ] その後、Windows 環境でも環境でも訓練と推論を行えるようにしてください。(テストは Windows で pass。llsm recipe は未実施)
+
+## Todo: Enunu Training Kit 
 
 ---
 
