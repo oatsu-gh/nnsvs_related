@@ -139,4 +139,6 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   - dev+eval CV 母音開始 MAE: 現行 60 ms (bias +58), 現行+tac 28 (−22), 母音=ノート開始 baseline 28 (−22)。子音長 MAE は 3 者とも約 20 ms
   - 原因: `_common/db/nit-song070/data_prep.py` の曲ごとの global offset 補正 (平均 −45 ms) が子音の先行を消し、timelag が先行を学習しない。曲ごとの実オフセット (母音開始の曲中央値 std 21 ms) も存在 → 新方式は母音開始から offset を推定する
   - バグ: 同ファイルの timelag 除外判定が `np.abs` 後に (−20, 19) と比較 (実質 ±20 frame 超を除外)
-- 決定待ち: モデル名 (`onset` 単体は timelag と紛らわしい → nucleus 系)、duration 機能の新モデルへの統合 (ノート内分配が必要なのは約 7% のノートのみ)
+- user 決定: モデル名 `nucleus_timing`、duration 機能も統合。学習 loss に「CV 境界 − ノート開始」ペナルティは入れない (縮小推定と等価で外部調整が妥当)。推論時に MDN σ で拍へ寄せる μ·τ²/(τ²+σ²) を実装し、τ 複数と補正なしを比較する
+- [ ] nucleus_timing 実装 (Opus subagent, CPU, 未 commit): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
+- [ ] 前後関係の調整モデル (user 提案): nucleus_timing の残差の隣接ノート相関を測ってから判断 (案: 自己回帰 / 2 段目の調整モデル)
