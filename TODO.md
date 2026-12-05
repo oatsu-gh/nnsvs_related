@@ -71,6 +71,12 @@ Written by human ↓ (Not allowed to edit)
 - [ScheduleFree+](https://github.com/facebookresearch/schedule_free/blob/main/schedulefree/adamc_schedulefree_plus_paper.py) (AdamCScheduleFreePlusPaper) を NNSVS / Wavehax で使えるようにしてください。
 - nnsvs の nucleus_timing モデルを通常の Adam と、AdamWScheduleFreeと、RAdamScheduleFree と、Schedulefree+ (AdamCScheduleFreePlusPaper) で学習してみて、効率や精度を比較してください。namine_ritsu Normal データセットを用いてください。
 
+## PyUtauCli, PyRwu
+
+- kuresampler が依存しているライブラリです。
+- [ ] kuresampler を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
+- [ ] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
+
 ---
 
 Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を、完了/未完了をチェックリスト形式で箇条書きで簡潔に記載してください。
@@ -209,3 +215,10 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] requirements.txt は `@enunu-python312` fork を参照したまま (push するか参照先を変えるか user 判断)
 - 所見 (未変更): timelag 256/2 layers/dropout 0.6、duration VP 5 layers/256 と大きめ。RAdamScheduleFree lr 0.01 は高め、weight_decay 不揃い、ExponentialLR(gamma=1.0) は無意味。acoustic は embed_dim null・音素 index 終端 106 が `vy` を含まない。uSFGAN の D 41M に対し G 2.4M。`check_lab_files` の閾値比較バグ疑い等
 - 注意: 並行作業で CPU/メモリが逼迫し、acoustic 学習が一時 20 s/it → 60-80 s/it に低下 (プロセスは生存)
+
+### 保留・順番待ち (2026-12-05)
+
+- [ ] utaupy を root 環境に editable で追加 (user 指示)。ParallelWaveGAN agent が root pyproject/uv.lock を編集中のため、完了後に実施
+- [ ] PyUtauCli / PyRwu: Opus subagent 作業中 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
+- [ ] AdamCScheduleFreePlusPaper の実験 (nucleus_timing を Adam / AdamWScheduleFree / RAdamScheduleFree / ScheduleFree+ で比較、namine_ritsu Normal): CPU が空いてから (user 指示)
+- [ ] acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
