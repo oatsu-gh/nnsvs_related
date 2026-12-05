@@ -146,6 +146,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   - 母音開始 − ノート開始: 中央値 +13/+7/+4 ms、IQR 26/21/19 ms、±20 ms 以内 61/72/73% (Normal/Soft/Ver2)。子音開始は中央値約 −57 ms、IQR 約 52 ms。曲ごとのずれの std 6-8 ms (nit-song070 は 21 ms)
   - → 既存の区間ごとの補正はほぼ子音の先行分そのものを消している。nucleus_timing の前提と一致
   - Ver2 は 76/110 曲で 1 ノート内に複数の母音 (うぉ, ・あ, あっ 等) があり、1 ノート 1 母音の集計から除外。nucleus_timing では trailing として学習可能
+- RAdamScheduleFree (scheduler は StepLR gamma=1.0 で一定、200 epoch) を試行: dev loss は lr 0.001 で 1.22、0.0025 で 1.12 (Adam 0.91) で、200 epoch では未収束。CV 母音開始 MAE 25.0 / 22.1 ms (Adam 20.4)。結果 `.temp/timing/eval_results_rsf*.md`、exp `nucleus_timing_vp_mdn_rsf{0.001,0.0025}`
 - [ ] 前後関係の調整モデル (user 提案): nucleus_timing の残差の隣接ノート相関を測ってから判断 (案: 自己回帰 / 2 段目の調整モデル)
 
 ### symlink の復元 (user 決定: 案 A, 2026-12-05)
