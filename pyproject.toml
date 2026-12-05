@@ -73,6 +73,9 @@ root = [
     "nnsvs",
     "Python-Wrapper-for-Llsm2-Vocoder",
     "ParallelWaveGAN",
+    "PyRwu",
+    "PyUtauCli",
+    "utaupy",
     ".",
 ]
 
