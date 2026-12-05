@@ -74,7 +74,7 @@ Written by human ↓ (Not allowed to edit)
 ## PyUtauCli, PyRwu
 
 - kuresampler が依存しているライブラリです。
-- [ ] kuresampler を Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
+- [ ] Python 3.15 で動作させてください。ただし、機能は変えず、変更は最小限にすること。
 - [ ] Ruff, ty, pytest を使ってソースコードをチェックして、警告とエラーをすべて解決してください。
 
 ---
@@ -218,7 +218,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 ### 保留・順番待ち (2026-12-05)
 
-- [ ] utaupy を root 環境に editable で追加 (user 指示)。ParallelWaveGAN agent が root pyproject/uv.lock を編集中のため、完了後に実施
+- [ ] utaupy / PyUtauCli / PyRwu を root 環境に editable で追加 (user 指示。PyUtauCli・PyRwu は subagent 完了後)。ParallelWaveGAN agent が root pyproject/uv.lock を編集中のため、完了後に実施
 - [ ] PyUtauCli / PyRwu: Opus subagent 作業中 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
 - [ ] AdamCScheduleFreePlusPaper の実験 (nucleus_timing を Adam / AdamWScheduleFree / RAdamScheduleFree / ScheduleFree+ で比較、namine_ritsu Normal): CPU が空いてから (user 指示)
 - [ ] acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
