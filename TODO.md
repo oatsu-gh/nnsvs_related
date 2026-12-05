@@ -107,7 +107,12 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
     - praat-parselmouth 0.4.7 は同梱 pybind11 2.6.2 が MSVC 14.52 (v145) で C2440 → `CMAKE_GENERATOR_TOOLSET=v143` (env_msvc.sh で設定済み) で build 可
     - torch 2.15.0+cu134 で CUDA 利用可 (RTX 4070 Ti SUPER)
     - pytest (Windows, GPU): nnsvs/tests 493 passed + 6 xfailed (test_svs 除外), tests/ 9 passed, pyllsm2 53 passed。ルートから 3 つ同時に渡すと `tests` package 名が衝突するため suite ごとに実行
-    - ruff global 設定: Windows の ruff は `~/ruff.toml` も `~/.config/ruff` も user config として読まない → `~/.config/ruff/ruff.toml` (nnsvs の extend 先) と `%APPDATA%uffuff.toml` (前者を extend) を作成
-    - [ ] 未解決: nnsvs の symlink 50 件 (recipes 等) が Windows では text として checkout される。Developer Mode 無効で symlink 作成不可。開発者モード有効化 + `core.symlinks=true` で再 checkout するか、symlink を使わない構成にするか user 判断待ち
-    - [ ] 要判断: `nnsvs.io.hts.segment_labels` の既存バグ — 末尾無音 > silence_threshold で末尾 sil が消え直前ラベルが重複 (`[a b sil c d sil]` → `[a b sil] [c d] [d]`)。原因は「Handle last label」で `end_indices[-1]` を使う点 (正: `len(labels) - 1`)。test_io_hts.py で strict xfail 6 件。修正するか user 判断待ち
+    - ruff global 設定: Windows の ruff は `~/ruff.toml` も `~/.config/ruff` も user config として読まない → `~/.config/ruff/ruff.toml` (nnsvs の extend 先) と `%APPDATA%\ruff\ruff.toml` (前者を extend) を作成
+    - [x] `segment_labels` 末尾無音バグ修正 (user 指示, nnsvs `e6c5483`)。末尾ラベルを単独 segment にし、force split 後の末尾ラベル欠落も修正。修正前コードで新テスト 7 件 fail を確認済み。使用箇所は svs.py の segmented synthesis のみ (学習データには影響なし)。`recipes/_common/no2/utils/util.py` の別実装は未変更
+    - [x] test_svs (Windows): 8 passed
+    - [x] hook 修正 (user 指示, root `7736c8b`): venv パス決め打ちをやめ `uv run --no-sync --project "$CLAUDE_PROJECT_DIR" ruff|npx ...` で実行 (UV_PROJECT_ENVIRONMENT と bin/Scripts の差を uv が吸収)。**WSL 側でも root を fetch/merge して hook を更新し、動作確認してください** (prettier は .gitignore 対象のファイルを無視する点に注意)
+- [ ] **WSL agent への依頼 (user 指示): nnsvs から symlink をなくす** (Windows は Developer Mode 無効で symlink 不可。Windows 側は編集しない)
+  - 対象: `git -C nnsvs ls-files -s | awk '$1==120000'` の 50 件。内訳: recipes の `conf` → `_common/conf/jp_dev_48k_nodyn` 等 (dir, 15 件), icassp2023 派生 recipe の `run.sh` / `conf` / `*.sh` / `README.md` → `../icassp2023-24k-world/...` (21 件), `_common/conf/*` 内の相互参照, `_common/spsvs/*.py` (3), `docs/notebooks`, `nnsvs/bin/conf/prepare_static_features`, `world.yaml` など
+  - 方針は WSL agent に任せるが、機能は変えないこと。重複が多い dir (conf) は、コピーより run.sh / config 側で共通 dir を参照する方が保守しやすい可能性あり。コピーを選ぶ場合は元と同期しているか検査する仕組み (test 等) を検討
+  - 完了条件: symlink 0 件、WSL で nnsvs tests と nit-song070 test recipe (stage 0-6) が従来どおり通る。commit 後、この TODO に hash を記載 → Windows 側で fetch して recipe (GPU) を実行する
 - 相談中: Windows 対応 (他作業と並行)
