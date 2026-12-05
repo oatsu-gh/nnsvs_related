@@ -171,7 +171,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   - 原因: `_common/db/nit-song070/data_prep.py` の曲ごとの global offset 補正 (平均 −45 ms) が子音の先行を消し、timelag が先行を学習しない。曲ごとの実オフセット (母音開始の曲中央値 std 21 ms) も存在 → 新方式は母音開始から offset を推定する
   - バグ: 同ファイルの timelag 除外判定が `np.abs` 後に (−20, 19) と比較 (実質 ±20 frame 超を除外)
 - user 決定: モデル名 `nucleus_timing`、duration 機能も統合。学習 loss に「CV 境界 − ノート開始」ペナルティは入れない (縮小推定と等価で外部調整が妥当)。推論時に MDN σ で拍へ寄せる μ·τ²/(τ²+σ²) を実装し、τ 複数と補正なしを比較する
-- [ ] nucleus_timing 実装 (未 review・未 commit)。評価済み `.temp/timing/eval_results_nucleus.md` (dev+eval CV 母音開始 MAE: nucleus_timing 20.4 ms / bias −3, tac 28.3, 現行 59.6。τ は小さいほど悪化): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
+- [x] nucleus_timing 実装 (review・commit 済み: nnsvs fe4a832, e86c214, caee39a, fb96761。T 音素なしで NaN になるバグを修正)。評価済み `.temp/timing/eval_results_nucleus.md` (dev+eval CV 母音開始 MAE: nucleus_timing 20.4 ms / bias −3, tac 28.3, 現行 59.6。τ は小さいほど悪化): 役割別 target (C: 長さ / N: ノート開始からのずれ / T: 残り区間の割合)、曲ごと offset は母音開始中央値で補正、子音の食い込み上限 r、評価 `.temp/timing/eval_results_nucleus.md`
 - UST 系 recipe (namine_ritsu, amaboshi, natsume, ofuton_p, oniku_kurumi, mixed) は `_common/no2/utils/finalize_lab.py` で区間 (フレーズ) ごとにノート頭の音素の平均ずれを補正 (`global_offset_correction: False`, 閾値 10 ms)。同じ `np.abs` バグあり。nucleus_timing を適用する際は曲単位の母音中央値補正にそろえる。UST はノート開始 = 母音開始の慣習で作られている (user 確認)
 - namine*ritsu データ: `/home/oatsu/workspace/data/singing_voice/Ver2NormalSoft統合*ファイル名変更/{Normal,Soft,Ver2}/<曲>/`(wav, lab=音素アライメント mono, ust, musicxml, mid)。集計`.temp/timing/ritsu_stats.py`
   - 母音開始 − ノート開始: 中央値 +13/+7/+4 ms、IQR 26/21/19 ms、±20 ms 以内 61/72/73% (Normal/Soft/Ver2)。子音開始は中央値約 −57 ms、IQR 約 52 ms。曲ごとのずれの std 6-8 ms (nit-song070 は 21 ms)
@@ -220,7 +220,11 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 - [x] utaupy / PyUtauCli / PyRwu を root 環境に editable で追加
 - [ ] PyUtauCli / PyRwu: Opus subagent 作業中 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
-- [ ] AdamCScheduleFreePlusPaper の実験 (nucleus_timing を Adam / AdamWScheduleFree / RAdamScheduleFree / ScheduleFree+ で比較、namine_ritsu Normal): CPU が空いてから (user 指示)
+- [x] AdamCScheduleFreePlusPaper 対応 (nnsvs 486502f: upstream 70785b5 を vendoring、`train_util.optimizer_step()` で step_func 対応、AMP 経路は未対応 / wavehax 39e1afe) と比較実験 (namine_ritsu Normal 49 曲、1000 epoch、結果 `.temp/timing/optimizer_comparison.md`)
+  - CV 母音 MAE (best_loss): Adam 17.9 / AdamW-SF 17.8 / RAdam-SF 17.6 / AdamC lr 0.01 17.7 ms (baseline 22.5)。精度は同等で、最良到達は Adam が最速。SF 2 種は最良後に過学習するので best_loss.pth 必須
+  - AdamC の既定 lr 1.0 は発散、0.01 で安定だが収束は 3〜4 倍遅い (MDN の NLL が負になり Polyak step の前提と合わない可能性)
+  - 未調査: 母音始まりノートの MAE が baseline 18.4 → 22〜23 ms に悪化
+- weights_only=False 修正 (nnsvs 605ae0f)。pytest 586 passed / 1 failed (`test_mdn_get_most_probable_sigma_and_mu`、今回の変更前からの失敗)
 - [ ] acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
 
 ### PyRwu / PyUtauCli (branch: dev, 2026-12-06)
