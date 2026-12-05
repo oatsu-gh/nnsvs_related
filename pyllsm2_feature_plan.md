@@ -82,3 +82,52 @@
 5. f0_refine: ON (refine 後の F0 を学習) / OFF (harvest と同一)。
 6. 設定値: nfft 2048 / 4096, mcep 次数 (VT 59, PSD 24/39), maxnhar ≥ 400。
 7. pyllsm2 の壊れた `Coder` を直すか (MVP では不要)。
+
+## v2 プラン (user 決定を反映, 31 曲で実測, 2026-12-05)
+
+試作・結果: `.temp/llsm_v2/` (`res_*/*.json`, `aggregate_out.md`, 試聴用 `wav_out/*.wav`)。
+
+### stream 構成 (WORLD 互換の 4 stream, 計 213 次元, out_lf0_idx = 60)
+
+| #   | stream    | 内容                                                         | 次元 | 無声区間       | 動的特徴 |
+| --- | --------- | ------------------------------------------------------------ | ---- | -------------- | -------- |
+| 0   | `hmc`     | 全調波包絡 H (dB) → mcep 59 次 (α=0.554)。GV 対象            | 60   | mcep で補間    | 可       |
+| 1   | `lf0`     | refine 後 F0 の log                                          | 1    | 補間           | 可       |
+| 2   | `vuv`     | refine 後 F0 > 0                                             | 1    | -              | なし     |
+| 3   | `src`     | 下記 5 種の連結                                              | 151  | 部分ごと       | なし     |
+|     | ↳ rd      | Rd                                                           | 1    | libllsm2 が補間 |          |
+|     | ↳ phase   | RPS 後 VSPHSE の cos/sin, 第 2–32 倍音 (33 倍音以上は LF 位相) | 62   | cos/sin で補間 |          |
+|     | ↳ psd     | 雑音 PSD → mcep 39 次                                        | 40   | 全 frame 定義  |          |
+|     | ↳ psdres  | PSD 残差 → mcep 15 次 (復号時 +1.63 dB)                      | 16   | 全 frame 定義  |          |
+|     | ↳ eenv    | 雑音時間包絡 (ampl/edc)·e^{iφ}, 4ch × 4 倍音の Re/Im         | 32   | Re/Im で補間   |          |
+
+- 案 B: VT = H − LF(Rd) − lip で復号。Rd を定数にしても調波振幅誤差 0.006 dB 以下 → 振幅は Rd に依存しない。
+- 位相予測: 表現 6 種を比較し RPS 後の倍音別 cos/sin が最良 (調波成分 SNR 46 dB, 25 ms 平滑化後も 24.7 dB。LF 再構成は 0.3 dB, 1 kHz 以上は乱数と同等)。
+- 雑音モデル: edc は 1 に固定し深さを eenv に含める (分析値の edc より良い)。
+
+### 再合成品質 (31 曲, STFT log-mel L1, 低いほど良い)
+
+| 条件                  | log-mel L1 | 調波成分 SNR (位相) |
+| --------------------- | ---------- | ------------------- |
+| WORLD (符号化なし)    | 0.539      | -                   |
+| WORLD (mgc60 + bap5)  | 0.553      | -                   |
+| LLSM layer-0          | 0.342      | -                   |
+| LLSM layer-1          | 0.442      | 基準                |
+| **v2 (全符号化)**     | **0.504**  | **32.5 dB**         |
+| v2, LF 位相           | 0.504      | 0.3 dB              |
+| v2, H mcep 79 次      | 0.489      | 35.2 dB             |
+
+符号化 → 復号 → 再符号化は PSD の 0.17 dB を除き一致。処理時間: 分析 0.23 s/s (WORLD 0.13), 合成 0.14 s/s (G(h, Rd) 表で 0.03 以下に短縮見込み)。
+
+### 雑音モデルへのアクセス: 案 B (pyllsm2 に property 追加) を推奨
+
+C 変更なし・pure Python 60–80 行 (`noise_props_sketch.py`)。getter はコピーで返し setter はコピーで書くため use-after-free は再発しない。nchannel は変更不可。
+
+### リスク
+
+1. 位相を NN が学習できるかは未検証 (平滑化・雑音での代理評価のみ)。学習と試聴が必要。
+2. stream 3 に性質の異なる値が混在。高 F0 で使われない位相次元は分散がほぼ 0 → scaler の std を下限 clamp。
+3. PSDRES はほぼランダムで、予測すると平均 (≒ PSDRES なし) になりやすい。eenv は 2ch × 2 倍音 (8 次元) に縮小できる可能性。
+4. 固定倍音数 K=32 は F0 で周波数範囲が変わる (100 Hz で 3.2 kHz まで)。低い声は K=48–64 を検討。
+5. 位相予測の (cos, sin) の大きさが小さい frame は atan2 が不定 → LF 位相か前 frame で代替。
+6. 楽譜由来の V/UV・F0 補正は `analyze` の前に行う必要がある。

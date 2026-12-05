@@ -101,4 +101,13 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] Windows: MSVC でビルドする方針 (zig cc は Windows の setuptools が CC を無視するため不可)。VS 18 を確認済み
   - Windows 側 clone: `E:\ClaudeCode\nnsvs_related` (WSL の各 repo を remote `wsl` として clone)。Windows 側の Claude Code はここで起動
   - 手順案: (1) `cl.exe` (C++ build tools) 確認 (2) `uv sync` (pyllsm2 / pysinsy / nnmnkwii / pyworld / pysptk を MSVC で build。libllsm2 は C99 で MSVC 非対応機能があり得る) (3) pytest (4) recipe を Git Bash で stage 0-6 (GPU 学習) (5) 修正は各 repo の dev に commit し、WSL 側で fetch して統合
+  - [x] (Windows agent, 2026-12-05) 結果: 手順 (1)-(3) 完了、(4) は symlink 問題で未着手。WSL 側で `git fetch wsl` ではなく、Windows clone を remote 追加して fetch してください (例: `git remote add win /mnt/e/ClaudeCode/nnsvs_related/<repo>`)
+    - commit: root `977363c` (tools/env_msvc.sh, hook の venv 自動判別), wavehax `996f75b` (extract_features の list パスを Windows 区切りで置換できない不具合), nnsvs `8004097` (tests/test_io_hts.py: user 依頼で io/hts.py のテスト追加)
+    - build: `. tools/env_msvc.sh` (vcvars64 取り込み + DISTUTILS_USE_SDK; setuptools<81 は VS 18 を自動検出できない) → `uv sync`。venv は `UV_PROJECT_ENVIRONMENT=.venv-win` (user 環境変数)。libllsm2/pyllsm2 は MSVC でそのまま build 可
+    - praat-parselmouth 0.4.7 は同梱 pybind11 2.6.2 が MSVC 14.52 (v145) で C2440 → `CMAKE_GENERATOR_TOOLSET=v143` (env_msvc.sh で設定済み) で build 可
+    - torch 2.15.0+cu134 で CUDA 利用可 (RTX 4070 Ti SUPER)
+    - pytest (Windows, GPU): nnsvs/tests 493 passed + 6 xfailed (test_svs 除外), tests/ 9 passed, pyllsm2 53 passed。ルートから 3 つ同時に渡すと `tests` package 名が衝突するため suite ごとに実行
+    - ruff global 設定: Windows の ruff は `~/ruff.toml` も `~/.config/ruff` も user config として読まない → `~/.config/ruff/ruff.toml` (nnsvs の extend 先) と `%APPDATA%uffuff.toml` (前者を extend) を作成
+    - [ ] 未解決: nnsvs の symlink 50 件 (recipes 等) が Windows では text として checkout される。Developer Mode 無効で symlink 作成不可。開発者モード有効化 + `core.symlinks=true` で再 checkout するか、symlink を使わない構成にするか user 判断待ち
+    - [ ] 要判断: `nnsvs.io.hts.segment_labels` の既存バグ — 末尾無音 > silence_threshold で末尾 sil が消え直前ラベルが重複 (`[a b sil c d sil]` → `[a b sil] [c d] [d]`)。原因は「Handle last label」で `end_indices[-1]` を使う点 (正: `len(labels) - 1`)。test_io_hts.py で strict xfail 6 件。修正するか user 判断待ち
 - 相談中: Windows 対応 (他作業と並行)
