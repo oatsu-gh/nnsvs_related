@@ -328,5 +328,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 - 閾値は学習データから自動算出 (`vuv_threshold: auto | <dB>`)。train の母音 (a i u e o N) 中心部 (境界 ±3 frame 除外) の hnr_w4k の下位分位で決める。有声率 100/99.5/99 % を比較済み (`.temp/audit/vuv_vowel_pct.py`)。100 % は外れ値に支配されて不可、推奨 99.5 % (nit 6.8 dB / ritsu 17.1 dB)
 - 大文字母音 (A I U E O) は無声として扱う (user 指示): ラベルで強制的に無声にし、閾値統計では無声側の基準に使う (nit/ritsu には 0 件)
-- f0: 外れ値 (有声区間内の median 7 から 100 cent 超) のフレームだけを median で置換し、他は不変。20 Hz LPF は残す (要確認)
+- f0: 外れ値 (有声区間内の median 7 から 100 cent 超) のフレームだけを median で置換し、他は不変。20 Hz LPF は残す (user 承認)
+- 決定 (user): 閾値 99.5 %、harvest 有声 AND HNR (harvest は残す)、f0 探索範囲マージンも自動算出。D4C 併用は効果なしで不採用 (`.temp/audit/vuv_hnr_d4c.py`)
+- ラベル境界補正: DB を問わず全データに適用する「学習しやすいラベルへの補正」として設計 (調査中 `.temp/audit/label_shift/`)
 - [x] etk llsm CPU smoke: stage 1-5, 9, 11, 14, 6, 99 全通過 (nnsvs b1a96ce / 7031547 で全無声発話の encode 修正後)。ログ `.temp/etk_llsm_smoke_*.log`
