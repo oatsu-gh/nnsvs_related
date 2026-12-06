@@ -232,7 +232,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - Windows は開発者モードを有効化済み (user)。Windows 側 clone は `git config core.symlinks true` 後に checkout し直す必要あり
 - [x] nnsvs: e0ad236 でコピーにした 50 件を元の symlink に戻す (元の target 一覧: `.temp/symlinks_orig.txt`)。後から追加した `nit-song070/{test,dev}-48k-llsm/conf` も `_common/conf/jp_dev_48k_nodyn` への symlink にする。`tests/test_no_symlinks.py` は「symlink が切れていない」検査に置き換え → 8123815 (51 件。mixed の dangling link は復元せず)
   - 着手条件: nucleus_timing の subagent 完了後 (recipe conf を編集中のため)。conf の中身は同一なので acoustic 学習中でも可
-- [x] `nnsvs_spec_changes.md` の symlink の項を更新
+- [x] `nnsvs/changes.md` の symlink の項を更新
 
 ### 中断メモ (2026-12-05 夜, usage limit のため)
 
@@ -241,7 +241,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - 再開手順:
   1. dev-48k-llsm の完了確認 → `utils/eval_llsm_phase.py` で best_loss.pth / latest.pth を比較し報告
   2. nucleus_timing を status md から再開 → 評価 (τ 複数と補正なし) → review → commit
-  3. symlink 復元 (案 A) → `nnsvs_spec_changes.md` 更新
+  3. symlink 復元 (案 A) → `nnsvs/changes.md` 更新
   4. namine_ritsu で nucleus_timing を試すか user に確認
 
 ### 中断メモ (2026-12-06 午後, token 上限のため。16:42 に自動再開予定)
