@@ -30,6 +30,7 @@
 | ➕  | 依存の extra `llsm`                                | 6c2e186          | `pip install nnsvs[llsm]` で pyllsm2 が入る。**pyllsm2 は GPL-3 なので optional にした**                                                                                                                                                                                                                                      |
 | ➕  | recipe `nit-song070/test-48k-llsm`、`dev-48k-llsm` | 6c2e186, 64153a6 | llsm 用。`dev-48k-llsm` は AR-F0 multistream で、postfilter はない                                                                                                                                                                                                                                                            |
 | ➕  | 学習時の評価で llsm の指標を記録                   | 6c2e186          | `eval_llsm_model` が位相と PSDRES の指標を出す                                                                                                                                                                                                                                                                                |
+| ➕  | llsm の PSDRES 揺らぎ統計 (`psdres_stats`) | 43eafb1 | opt-in (既定 false で従来と同じ)。src に帯域ごとの log std と AR(2) 反射係数 (18 次元) を追加し、合成時に AR(2) 過程で揺らぎを sampling して予測 PSDRES に加える (`seed` 指定可)。解析合成 (`anasyn`) と参照の decode では sampling しない |
 
 ## 3. 削除
 
