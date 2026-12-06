@@ -20,6 +20,7 @@
 | ⚠   | `segment_labels` が末尾の無音を落とさない                          | 7362406 | 末尾の無音を必ず 1 つの segment として出す。使用箇所は svs.py の分割合成だけで、学習データには影響しない                                                                                             |
 | ⚠   | `fit_scaler` に `min_std` (標準偏差の下限) を追加                  | 6c2e186 | opt-in。既定は無効で、使うのは llsm だけ                                                                                                                                                             |
 | ⚠   | 学習中の進捗表示 (PR #1 から移植) | af525ab, 6d2e944 | `nnsvs-train*` の log を `logging_redirect_tqdm` で tqdm 経由に出し、epoch bar は緑。diffusion の sampling bar は終了後に消える (`leave=False`)。`train_postfilter` は出力 shape 不一致を即 ValueError にする |
+| ⚠   | timing 学習 (`train.py`) に early stopping を追加 | 73d5b82 | `train.early_stopping` (patience / min_delta / restore_best)。未記載や patience null・0 なら従来どおり。`restore_best: true` なら終了時に `latest.pth` を `best_loss.pth` で上書きする。DDP は rank 0 の判定に従う。recipe conf に `myconfig_earlystop` (myconfig を継承、patience 150) を追加し、nit-song070/dev-48k-llsm と `run_nucleus_timing.sh` の既定をこれにした。patience は StepLR の step_size より大きくする |
 
 ## 2. 追加機能
 
