@@ -100,7 +100,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 6. **namine_ritsu で nucleus_timing を本採用するか** (optimizer 比較で CV 母音 MAE 22.5 → 17.6–17.9 ms。母音始まりノートは悪化)
 7. **次の実験の着手指示** (承認済み・順番待ち): 前後関係の調整モデル、layer-0/1 直接学習、K=64 vs 128、neural vocoder の llsm 対応
 
-8. **PWG の HiFiGAN-D norm**: upstream #409 の修正で、これまで効いていなかった weight/spectral norm が discriminator に掛かるようになった (hifiganD / diffsinger_compat config、出力差 最大 3e-3)。merge 前に学習した D の checkpoint を `--resume` すると optimizer state で ValueError。(a) upstream どおり (推奨) (b) 旧挙動に戻す (c) nnsvs の config で norm を false
+8. **PWG の HiFiGAN-D norm**: upstream #409 の修正で、これまで効いていなかった weight/spectral norm が discriminator に掛かるようになった (hifiganD / diffsinger_compat config、出力差 最大 3e-3)。merge 前に学習した D の checkpoint を `--resume` すると optimizer state で ValueError。(a) upstream どおり (推奨) (b) 旧挙動に戻す (c) nnsvs の config で norm を false → **user 決定: (a)** (2026-12-06、対応不要)
    - 補足: PWG 内の symlink が実体化した .py 2 件を ruff/ty から除外。root から ty を流す場合は `--exclude` が必要
 
 **user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)。追加: nucleus_timing は Adam で進める。MDN の代わりに Laplace 回帰 / L1 回帰を同条件で比較 (承認済み、前後関係モデルの後)
