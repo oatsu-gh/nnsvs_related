@@ -192,7 +192,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] stage 5-6 合成 (config は `*_eval_checkpoint: latest.pth`)
 - [x] 評価: `utils/eval_llsm_phase.py` で `best_loss.pth` と `latest.pth` を比較 (位相は LF baseline 比、PSDRES は全平均 baseline 比)。dev は 5 曲で loss がぶれやすく、loss は全 stream 合計で位相品質と一致しないため指標で選ぶ
 - [x] PSDRES (b) 実装 (nnsvs 43eafb1, `psdres_stats: true` で src +18 次元 = 6 帯域 × [log std, AR(2) k1, k2]、合成時に時変 AR(2) でサンプリング、既定 off)。test recipe (2 epoch) で var_ratio 0.001→0.56、acf_dist 0.81→0.10 (all-mean 0.19)。指標 `.temp/psdres_stoch/`
-- [ ] **後で (user 就寝中・不在時に実行)**: dev-48k-llsm を psdres_stats で再学習 (約 12 h、GPU 占有。prepare_features から、stream_sizes 233 / out_dim 295)、試聴未実施
+- [ ] **後で (user 就寝中・不在時に実行)**: dev-48k-llsm を psdres_stats で再学習 (**eenv 修正 nnsvs 667eb14 後に re-dump・scaler 再計算してから**) (約 12 h、GPU 占有。prepare_features から、stream_sizes 233 / out_dim 295)、試聴未実施
 - [x] 評価後 (→ ユーザー判断依頼事項 1): PSDRES 生成方式 (a) GV/MS postfilter (b) 帯域ごと std と AR を予測しサンプリング (推奨) (c) MDN サンプリング を決定
 - [ ] 後日 (承認済み): layer-0/1 直接学習、K=64 vs 128 比較。neural vocoder の llsm 対応は user 指示待ち
 - early stopping は全モデル未実装 (best_loss.pth と latest.pth を保存するのみ)。必要なら patience 方式を追加可能 (user 未決定)
