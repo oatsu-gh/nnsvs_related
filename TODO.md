@@ -212,6 +212,8 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] V-only 悪化の原因: MDN の点推定 `top` が裾側成分を選んでいた → 混合分布の median を既定に (77e2420)。ritsu V-only 22.7→19.5、CV 17.9→17.6
 - [x] ritsu の timelag+duration 比較: CV 母音 MAE 39.4 (bias +37) vs nucleus_timing 17.6。学習時間は約 2 倍
 - [x] Laplace / L1 (nnsvs 737ecfa, `feats_criterion=laplace`): 精度は MDN+median と同等。Laplace は best≈latest で扱いやすい。τ 縮小はどれも悪化。`.temp/timing/output_dist_comparison.md`
+- [x] diphone / triphone の多峰性分析: prev を条件に含めると N・C・音素長とも実質単峰 (残る多峰は外れ値やノート長の混合)。C は右に歪むので log 化が妥当。T はデータ不足で保留。`.temp/timing/triphone/triphone_modality.md`
+- [ ] 出力分布を Laplace (C は log 領域) に切り替えるか (user 判断待ち)
 - [ ] (旧) 前後関係の調整モデル (user 提案): nucleus_timing の残差の隣接ノート相関を測ってから判断 (案: 自己回帰 / 2 段目の調整モデル)
 
 ### symlink の復元 (user 決定: 案 A, 2026-12-05)
