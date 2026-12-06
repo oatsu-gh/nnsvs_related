@@ -53,3 +53,4 @@ __pycache__/
 /.vscode
 /.zprofile
 /.zshrc
+/.venv-py314/
