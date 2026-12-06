@@ -106,6 +106,9 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - PR#1 (oatsu-gh/nnsvs enunu-python312 → wavehax-dev) 取り込み済み (nnsvs af525ab..479139f、一覧 `.temp/pr1_port.md`)。a8cbe33 (num_vocab +1) は不採用 (end は排他的で現コードが正しい、誤りは etk config)。float32 出力は `synthesis.float_on_clip` (既定 false)
    - user 作業: `git push -u oatsu dev` → PR#1 の base を dev に変更 → `git push oatsu --delete wavehax-dev`
 
+- Early Stopping (nnsvs 73d5b82): `train.early_stopping` (patience 150 / restore_best)。`myconfig_earlystop.yaml` (myconfig を継承) を timing 3 モデルに追加、dev-48k-llsm と run_nucleus_timing.sh を切替。ritsu で latest = best_loss を確認。DDP は未検証
+   - user 判断: test-48k-llsm (`*_train: test`) も earlystop にするか
+
 **user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)。追加: nucleus_timing は Adam で進める。MDN の代わりに Laplace 回帰 / L1 回帰を同条件で比較 (承認済み、前後関係モデルの後)
 
 ---
