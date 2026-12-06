@@ -304,3 +304,10 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] nnsvs config の既存不整合: `train_parallel_wavegan/hn-sinc-hifigan_sr24k_pwgD_test.yaml` の `melf0vuv` (存在しない引数)、`hn-sinc-hifigan_sr48k_pwgD_test.yaml` の forward 失敗 (jp/zh)
 - [ ] Windows: editable install、pytest 121 件 (spawn)、nnsvs stage 10 (num_workers≥2, allow_cache)、egs の symlink 23 件
 - [x] root 環境: ParallelWaveGAN・utaupy・PyRwu・PyUtauCli をローカル editable に (PyUtauCli の git PyRwu 要求は `override-dependencies` で local に置換、PyWavTool は git)。注意: root を cwd にすると `PyRwu/` dir が namespace package として優先される
+
+### pyllsm2 / ciglet vendor 更新 (2026-12-06)
+
+- [x] ciglet dev 741c83e (#4)、389e4a3 (changes.md)。pyllsm2 dev a1ced4c..f9d4364 (Dreamtonics ciglet、#12、PATCHES.md、fast-math `-ffast-math -fno-finite-math-only` (`PYLLSM2_STRICT_MATH=1` で無効)、phasepropagate double、雑音全長生成、tests、changes.md)。fast 8% 速、FTZ 波及なし
+- [x] kuresampler2 3f1ce14 (F/T flag、F 反転、子音部 protect)、b5affa4 (changes.md)。nnsvs 7761283 (changes.md)
+- [ ] 要判断: layer0.c:173 `baseidx` 切り捨て→round、F の既定値 (100/0)、libllsm2 changes.md の置き場、kuresampler2 test_stretch[2.0] 閾値 (雑音全長生成で 3.04 dB)、akai_kutsu の eenv 発散 (edc 下限 1e-30)
+- [ ] Windows: MSVC `/fp:fast` で NaN 判定が残るか確認、onnxruntime (py3.15 wheel 無し)
