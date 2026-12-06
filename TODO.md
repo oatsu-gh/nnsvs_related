@@ -100,7 +100,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 6. **namine_ritsu で nucleus_timing を本採用するか** (optimizer 比較で CV 母音 MAE 22.5 → 17.6–17.9 ms。母音始まりノートは悪化)
 7. **次の実験の着手指示** (承認済み・順番待ち): 前後関係の調整モデル、layer-0/1 直接学習、K=64 vs 128、neural vocoder の llsm 対応
 
-**user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)
+**user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)。追加: nucleus_timing は Adam で進める。MDN の代わりに Laplace 回帰 / L1 回帰を同条件で比較 (承認済み、前後関係モデルの後)
 
 ---
 
@@ -179,7 +179,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] stage 5-6 合成 (config は `*_eval_checkpoint: latest.pth`)
 - [x] 評価: `utils/eval_llsm_phase.py` で `best_loss.pth` と `latest.pth` を比較 (位相は LF baseline 比、PSDRES は全平均 baseline 比)。dev は 5 曲で loss がぶれやすく、loss は全 stream 合計で位相品質と一致しないため指標で選ぶ
 - [x] PSDRES (b) 実装 (nnsvs 43eafb1, `psdres_stats: true` で src +18 次元 = 6 帯域 × [log std, AR(2) k1, k2]、合成時に時変 AR(2) でサンプリング、既定 off)。test recipe (2 epoch) で var_ratio 0.001→0.56、acf_dist 0.81→0.10 (all-mean 0.19)。指標 `.temp/psdres_stoch/`
-- [ ] dev-48k-llsm を psdres_stats で再学習するか (user 判断。prepare_features から、stream_sizes 233 / out_dim 295)、試聴未実施
+- [ ] **後で (user 就寝中・不在時に実行)**: dev-48k-llsm を psdres_stats で再学習 (約 12 h、GPU 占有。prepare_features から、stream_sizes 233 / out_dim 295)、試聴未実施
 - [x] 評価後 (→ ユーザー判断依頼事項 1): PSDRES 生成方式 (a) GV/MS postfilter (b) 帯域ごと std と AR を予測しサンプリング (推奨) (c) MDN サンプリング を決定
 - [ ] 後日 (承認済み): layer-0/1 直接学習、K=64 vs 128 比較。neural vocoder の llsm 対応は user 指示待ち
 - early stopping は全モデル未実装 (best_loss.pth と latest.pth を保存するのみ)。必要なら patience 方式を追加可能 (user 未決定)
