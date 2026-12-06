@@ -311,3 +311,6 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] kuresampler2 3f1ce14 (F/T flag、F 反転、子音部 protect)、b5affa4 (changes.md)。nnsvs 7761283 (changes.md)
 - [ ] 要判断: layer0.c:173 `baseidx` 切り捨て→round、F の既定値 (100/0)、libllsm2 changes.md の置き場、kuresampler2 test_stretch[2.0] 閾値 (雑音全長生成で 3.04 dB)、akai_kutsu の eenv 発散 (edc 下限 1e-30)
 - [ ] Windows: MSVC `/fp:fast` で NaN 判定が残るか確認、onnxruntime (py3.15 wheel 無し)
+- [x] pyllsm2 f905ec6 (layer1 合成フレーム位置 round、strict/fast SNR 18.6→87.3 dB)、2c96b1f。kuresampler2 27c9bde (雑音閾値 texture あり -6<d<3、根拠 `.temp/kure_noise_threshold.md`)。sync_ciglet 4acf31c。MSVC /fp:fast で NaN 判定残存を確認 (Windows 10 passed)
+- [ ] 要判断: noise_texture `PSD_CLAMP=6` (L2R 値) が大音量フレームを削り -0.7 dB バイアス (100 で解消)、layer1 合成で edc がほぼ無効、harvest の長尺 OOM、layer0.c の未修正切り捨て 3 件 (196/218/331)
+- [ ] user: `sudo apt install build-essential` 後に .venv-py314 で kuresampler2 全テスト
