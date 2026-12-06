@@ -104,14 +104,14 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
    - 補足: PWG 内の symlink が実体化した .py 2 件を ruff/ty から除外。root から ty を流す場合は `--exclude` が必要
 
 - PR#1 (oatsu-gh/nnsvs enunu-python312 → wavehax-dev) 取り込み済み (nnsvs af525ab..479139f、一覧 `.temp/pr1_port.md`)。a8cbe33 (num_vocab +1) は不採用 (end は排他的で現コードが正しい、誤りは etk config)。float32 出力は `synthesis.float_on_clip` (既定 false)
-   - user 作業: `git push -u oatsu dev` → PR#1 の base を dev に変更 → `git push oatsu --delete wavehax-dev`
+  - user 作業: `git push -u oatsu dev` → PR#1 の base を dev に変更 → `git push oatsu --delete wavehax-dev`
 
 - Early Stopping (nnsvs 73d5b82): `train.early_stopping` (patience 150 / restore_best)。`myconfig_earlystop.yaml` (myconfig を継承) を timing 3 モデルに追加、dev-48k-llsm と run_nucleus_timing.sh を切替。ritsu で latest = best_loss を確認。DDP は未検証
-   - user 判断: test-48k-llsm (`*_train: test`) も earlystop にするか
+  - user 判断: test-48k-llsm (`*_train: test`) も earlystop にするか
 
 - wavehax の llsm2 対応 (nnsvs 71bfbc9): nnsvs2wavehax / prepare_voc_features / gen / svs を llsm 対応、config `nnsvs_llsm_sr48k` 等、合成 `llsm_gv_wavehax`。推論 f0 の無声区間を 0 に (既存 wavehax の出力が変わる)。test-48k-llsm で stage 9/14/6/99 通過 (CPU)
-   - [ ] dev-48k-llsm で llsm wavehax の本学習 (PSDRES 再学習と一緒に夜間)
-   - kuresampler / llsm2 (pyllsm2 vendor cherry-pick、L2R 移植) は user と方針議論中
+  - [ ] dev-48k-llsm で llsm wavehax の本学習 (PSDRES 再学習と一緒に夜間)
+  - kuresampler / llsm2 (pyllsm2 vendor cherry-pick、L2R 移植) は user と方針議論中
 
 **user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)。追加: nucleus_timing は Adam で進める。MDN の代わりに Laplace 回帰 / L1 回帰を同条件で比較 (承認済み、前後関係モデルの後)
 
@@ -250,6 +250,14 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] (nnsvs 8d1fe11, etk 1180406, root f82068a、pytest 553 passed) 中断中 1: hed から in_ph_start/end_idx 自動算出 (null → 自動、数値は hed と不一致なら停止、推論は model.yaml の数値で互換) + etk config 修正 (102→103, 106→107)。状態 `.temp/status_hed_auto_idx.md`
 - [x] (結果 `.temp/timing/optimizer_comparison.md` Laplace 構成節: AdamC-SF+ は既定 lr で発散/停滞、lr 0.1 で最良だが要調整 → 利点なし。Adam 継続) 中断中 2: AdamC-SF+ を Laplace / L1 構成で再評価 (ritsu、CPU)。学習は走行継続、評価は未。状態 `.temp/status_adamc_laplace.md`
 - 再開手順: 上記 status md を各 agent (または新規 Opus subagent) に渡して再開
+
+### kuresampler2 (hifisampler fork、branch: claude/initial、2026-12-06)
+
+- 方針: `kuresampler2/Plan.md` (継承中心、monkeypatch は `backend.server.Resampler` のみ。上流ファイル無変更)
+- [x] Plan.md (fc47711)、upstream remote、root ty root (1d3e051)。root `.gitignore` の `/kuresampler2/` 追記は user の未 commit 変更と同居のため未 commit
+- [ ] (agent 作業中) 骨組み: config / patch / timing / resampler (llsm debug 合成) / server / contract・timing・UTAU 3 パターンテスト
+- [ ] (agent 作業中) L2R layer1 DSP 移植: stretch / pitch / noise_texture / flags
+- [ ] 保留 (nnsvs・wavehax 本学習後): features (encode)、vocoder / models (wavehax)、wavtool 方式 2
 
 ### kuresampler (branch: dev, 2026-12-05)
 
