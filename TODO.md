@@ -109,6 +109,10 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - Early Stopping (nnsvs 73d5b82): `train.early_stopping` (patience 150 / restore_best)。`myconfig_earlystop.yaml` (myconfig を継承) を timing 3 モデルに追加、dev-48k-llsm と run_nucleus_timing.sh を切替。ritsu で latest = best_loss を確認。DDP は未検証
    - user 判断: test-48k-llsm (`*_train: test`) も earlystop にするか
 
+- wavehax の llsm2 対応 (nnsvs 71bfbc9): nnsvs2wavehax / prepare_voc_features / gen / svs を llsm 対応、config `nnsvs_llsm_sr48k` 等、合成 `llsm_gv_wavehax`。推論 f0 の無声区間を 0 に (既存 wavehax の出力が変わる)。test-48k-llsm で stage 9/14/6/99 通過 (CPU)
+   - [ ] dev-48k-llsm で llsm wavehax の本学習 (PSDRES 再学習と一緒に夜間)
+   - kuresampler / llsm2 (pyllsm2 vendor cherry-pick、L2R 移植) は user と方針議論中
+
 **user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)。追加: nucleus_timing は Adam で進める。MDN の代わりに Laplace 回帰 / L1 回帰を同条件で比較 (承認済み、前後関係モデルの後)
 
 ---
