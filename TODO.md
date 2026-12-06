@@ -343,3 +343,4 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - nnsvs 実装済み (未 push): ada71f3 83154a0 0cbebfa b8e4f34、etk 2253e76 (llsm V/UV・外れ値置換・auto fit)
 - kodoku 調査結果 (report.md 追記6): 低閾値の原因は母音 HNR の下裾 (低エネルギー縁・息/リバーブ・ノイズ床)。推奨 R3b = 母音中心 vs 摩擦・破擦 (s sh ts ch) 区間 50-90% の balanced error 最小 (nit 6.2 / リツ 17.8 / kodoku 歌手 7.6-21.7 dB、母音有声率 kodoku 93%)。nnsvs に `vuv_threshold_method: fric_eer` として追加中 (既定は vowel_pct のまま)。**user 判断待ち**: 既定を R3b にするか、多歌手 DB は歌手別に fit するか、B2 追加ガード (子音 3 倍/150 ms 超の延長は不採用・pau 切り出し、エネルギー差 <6 dB は不採用) の採否
 - 注意: harvest を 30 s ちょうどで分割すると空チャンクで pyworld が落ちる (監査スクリプトのみ、nnsvs 本体は分割なし)
+- nnsvs e472b4c / 2924db8: `vuv_threshold_method: fric_eer` (R3b) 追加。既定 vowel_pct のまま。nit train: vowel_pct 7.13 / fric_eer 6.37 dB。リツは nnsvs 経路で未検証
