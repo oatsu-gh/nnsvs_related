@@ -87,6 +87,7 @@ root = [
     "PyUtauCli",
     "utaupy",
     "kuresampler",
+    "kuresampler2",
     "PyWavTool",
     "HN-UnifiedSourceFilterGAN",
     ".",
