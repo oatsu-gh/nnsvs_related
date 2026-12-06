@@ -332,3 +332,4 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - 決定 (user): 閾値 99.5 %、harvest 有声 AND HNR (harvest は残す)、f0 探索範囲マージンも自動算出。D4C 併用は効果なしで不採用 (`.temp/audit/vuv_hnr_d4c.py`)
 - ラベル境界補正: DB を問わず全データに適用する「学習しやすいラベルへの補正」として設計 (調査中 `.temp/audit/label_shift/`)
 - [x] etk llsm CPU smoke: stage 1-5, 9, 11, 14, 6, 99 全通過 (nnsvs b1a96ce / 7031547 で全無声発話の encode 修正後)。ログ `.temp/etk_llsm_smoke_*.log`
+- ラベル境界補正 (user 決定 2026-12-07): 各境界ごとに HNR で見直す (一律オフセット不可)。V→無声C、無声C→V、pau↔V が対象で C→V も動かす (nucleus_timing が吸収)。音素長下限 1 frame。固定上限より「元に近いほど有利」なスコア (contrast/√d 等) を比較中 (`.temp/audit/label_shift/report.md` 追記2)
