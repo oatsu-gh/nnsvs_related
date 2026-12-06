@@ -208,7 +208,11 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   - → 既存の区間ごとの補正はほぼ子音の先行分そのものを消している。nucleus_timing の前提と一致
   - Ver2 は 76/110 曲で 1 ノート内に複数の母音 (うぉ, ・あ, あっ 等) があり、1 ノート 1 母音の集計から除外。nucleus_timing では trailing として学習可能
 - RAdamScheduleFree (scheduler は StepLR gamma=1.0 で一定、200 epoch) を試行: dev loss は lr 0.001 で 1.22、0.0025 で 1.12 (Adam 0.91) で、200 epoch では未収束。CV 母音開始 MAE 25.0 / 22.1 ms (Adam 20.4)。lr 0.0025 で 1000 epoch: dev loss は 400 epoch 付近で最良 0.90 (Adam 0.91 と同等) の後に過学習、best_loss.pth で MAE 21.2 ms (Adam と同等)。結果 `.temp/timing/eval_results_rsf*.md`、exp `nucleus_timing_vp_mdn_rsf{0.001,0.0025}`
-- [ ] 前後関係の調整モデル (user 提案): nucleus_timing の残差の隣接ノート相関を測ってから判断 (案: 自己回帰 / 2 段目の調整モデル)
+- [x] 前後関係の調整モデル: 2 段目 GRU refiner (nnsvs 77e2420, 既定 off) は効果なし (ritsu CV 17.6→17.7、nit は dev で補正 0 が最良)。残差相関は score から予測できない成分と判断。結果 `.temp/timing/context_refine_results.md`
+- [x] V-only 悪化の原因: MDN の点推定 `top` が裾側成分を選んでいた → 混合分布の median を既定に (77e2420)。ritsu V-only 22.7→19.5、CV 17.9→17.6
+- [x] ritsu の timelag+duration 比較: CV 母音 MAE 39.4 (bias +37) vs nucleus_timing 17.6。学習時間は約 2 倍
+- [x] Laplace / L1 (nnsvs 737ecfa, `feats_criterion=laplace`): 精度は MDN+median と同等。Laplace は best≈latest で扱いやすい。τ 縮小はどれも悪化。`.temp/timing/output_dist_comparison.md`
+- [ ] (旧) 前後関係の調整モデル (user 提案): nucleus_timing の残差の隣接ノート相関を測ってから判断 (案: 自己回帰 / 2 段目の調整モデル)
 
 ### symlink の復元 (user 決定: 案 A, 2026-12-05)
 
