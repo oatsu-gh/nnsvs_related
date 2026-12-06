@@ -237,6 +237,13 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   3. symlink 復元 (案 A) → `nnsvs_spec_changes.md` 更新
   4. namine_ritsu で nucleus_timing を試すか user に確認
 
+### 中断メモ (2026-12-06 午後, token 上限のため。16:42 に自動再開予定)
+
+- 完了: float32 出力を既定 on (nnsvs 8ee0256, `synthesis.float_on_clip: true`)。PR#1 取り込み済み
+- 中断中 1: hed から in_ph_start/end_idx 自動算出 (null → 自動、数値は hed と不一致なら停止、推論は model.yaml の数値で互換) + etk config 修正 (102→103, 106→107)。状態 `.temp/status_hed_auto_idx.md`
+- 中断中 2: AdamC-SF+ を Laplace / L1 構成で再評価 (ritsu、CPU)。学習は走行継続、評価は未。状態 `.temp/status_adamc_laplace.md`
+- 再開手順: 上記 status md を各 agent (または新規 Opus subagent) に渡して再開
+
 ### kuresampler (branch: dev, 2026-12-05)
 
 - [x] ベース: ローカル `dev` を origin/refactor-wavtool-roundings (最新、main ⊂ dev ⊂ BatchRenderer ⊂ これ の一直線) から作成。origin/dev へ fast-forward 可
