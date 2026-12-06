@@ -227,15 +227,15 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] ベース: ローカル `dev` を origin/refactor-wavtool-roundings (最新、main ⊂ dev ⊂ BatchRenderer ⊂ これ の一直線) から作成。origin/dev へ fast-forward 可
 - [x] ruff / ty の解消 (f3fb23d、`convert.nnsvs_to_world` の無声区間 f0 未初期化バグも修正)、3.15 対応 (5607c73: numpy 要件を python_version で分岐、smoke test 13 件)
 - [x] CPU で E2E (resampler / wavtool / unified_engine) を確認
-- [ ] (→ ユーザー判断依頼事項 2) 依存をルート環境に追加するか決定待ち (utaupy, send2trash, colored-traceback, PyRwu, PyWavTool, PyUtauCli, usfgan)。PyUtauCli (サブパッケージが入らない) と usfgan (setup.py が pip/distutils を使う) はそのままでは install 不可。現在は `.temp/kuresampler_deps` 等で代用。ty root に `"kuresampler"` 追加が必要
+- [x] (root e9b1c22: PyWavTool / HN-uSFGAN (dev e8b788d, setup.py 修正) を editable、他は通常依存。override に pywavtool 追加。pytest 13 passed。`.temp/*_deps` 削除) 依存をルート環境に追加するか決定待ち (utaupy, send2trash, colored-traceback, PyRwu, PyWavTool, PyUtauCli, usfgan)。PyUtauCli (サブパッケージが入らない) と usfgan (setup.py が pip/distutils を使う) はそのままでは install 不可。現在は `.temp/kuresampler_deps` 等で代用。ty root に `"kuresampler"` 追加が必要
 - [ ] Windows 確認: 3.12 embed で requirements (numpy<2)、UTAU からの実呼び出し、server、CUDA、`kuresampler.py` 経路、`~/.config/ruff/ruff.toml` の有無
 
 ### enunu_training_kit (branch: dev, 2026-12-05)
 
 - [x] ruff / ty / pytest 0 件 (f7c1054, 8372d96, a7008bb)。3.15 対応 (`ETK_PYTHON` で Python 差し替え、requirements を環境マーカーで分岐、`synthesis.dtype` 欠落と `-m` 抜けを修正、nnsvs-generate 依存の generate.sh を削除)。CPU smoke run: stage 0-4, 9, 99 OK
 - [x] (nnsvs 605ae0f) nnsvs 修正: `bin/synthesis.py` の `torch.load` 3 か所と `_common/spsvs/clean_checkpoint_state.py` に `weights_only=False` がなく、schedulefree の optimizer state を含む checkpoint で stage 6 が UnpicklingError
-- [ ] (→ 判断 3) 既定 vocoder config `etk_hn_usfgan_sr48k_schedulefree.yaml` の `resume: 143471` が残り、新規ユーザーの stage 11 が学習せず終了
-- [ ] (→ 判断 3) 依存追加 (root 環境): utaupy, natsort, pydub, audioop-lts, HN-UnifiedSourceFilterGAN (local, branch nnsvs-etk, setup.py が distutils/pip 使用)。現在は `.temp/etk_deps` で代用
+- [x] (etk 9350395) 既定 vocoder config `etk_hn_usfgan_sr48k_schedulefree.yaml` の `resume: 143471` が残り、新規ユーザーの stage 11 が学習せず終了
+- [x] (root e9b1c22, stage 0-4 smoke OK) 依存追加 (root 環境): utaupy, natsort, pydub, audioop-lts, HN-UnifiedSourceFilterGAN (local, branch nnsvs-etk, setup.py が distutils/pip 使用)。現在は `.temp/etk_deps` で代用
 - [ ] (→ 判断 3) fork (enunu-python312) の float32 出力 (1e826e1) が local nnsvs に未移植
 - [ ] (→ 判断 3) requirements.txt は `@enunu-python312` fork を参照したまま (push するか参照先を変えるか user 判断)
 - 所見 (未変更): timelag 256/2 layers/dropout 0.6、duration VP 5 layers/256 と大きめ。RAdamScheduleFree lr 0.01 は高め、weight_decay 不揃い、ExponentialLR(gamma=1.0) は無意味。acoustic は embed_dim null・音素 index 終端 106 が `vy` を含まない。uSFGAN の D 41M に対し G 2.4M。`check_lab_files` の閾値比較バグ疑い等
