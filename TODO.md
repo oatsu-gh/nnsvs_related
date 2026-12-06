@@ -314,3 +314,4 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] pyllsm2 f905ec6 (layer1 合成フレーム位置 round、strict/fast SNR 18.6→87.3 dB)、2c96b1f。kuresampler2 27c9bde (雑音閾値 texture あり -6<d<3、根拠 `.temp/kure_noise_threshold.md`)。sync_ciglet 4acf31c。MSVC /fp:fast で NaN 判定残存を確認 (Windows 10 passed)
 - [ ] 要判断: noise_texture `PSD_CLAMP=6` (L2R 値) が大音量フレームを削り -0.7 dB バイアス (100 で解消)、layer1 合成で edc がほぼ無効、harvest の長尺 OOM、layer0.c の未修正切り捨て 3 件 (196/218/331)
 - [ ] user: `sudo apt install build-essential` 後に .venv-py314 で kuresampler2 全テスト
+- [x] nnsvs 667eb14 (`encode_eenv`: edc≤1e-12→0、|z|≤1.5、interp_unvoiced 前。akai_kutsu ch3 max 4.3e15→1.5)。kuresampler2 f50d0d0 (B flag の edc ゲイン削除)、d9e4bdd (texture 後に雑音パワーを ±75ms 窓で補正、平均 -0.035 dB、±3 dB 内)
