@@ -100,6 +100,8 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 6. **namine_ritsu で nucleus_timing を本採用するか** (optimizer 比較で CV 母音 MAE 22.5 → 17.6–17.9 ms。母音始まりノートは悪化)
 7. **次の実験の着手指示** (承認済み・順番待ち): 前後関係の調整モデル、layer-0/1 直接学習、K=64 vs 128、neural vocoder の llsm 対応
 
+**user 回答 (2026-12-06):** 1 → (b) 実装中。2 → utaupy / PyRwu / PyWavTool / PyUtauCli / HN-uSFGAN は local editable、他は通常 install (作業中)。3 → resume 削除・依存追加 (作業中)、requirements と float32 は保留 (当面 local ライブラリ使用)。4 → 取り込み (作業中)。5 → 保留 (kuresampler のエンジンベース変更を検討中)。6 → 結果を説明済み。7 → 前後関係調整モデルのみ着手 (作業中、V-only 悪化の調査も)
+
 ---
 
 ## TODOs
