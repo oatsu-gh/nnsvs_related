@@ -83,6 +83,25 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 ---
 
+## ユーザー判断依頼事項
+
+1. **PSDRES の生成方式** (dev-48k-llsm の PSDRES は分散比 0.08–0.13 で平らすぎる)
+   - (a) GV/MS postfilter で予測後に変動を足す
+   - (b) 帯域ごとの std と AR 係数を予測してサンプリング (推奨)
+   - (c) MDN にしてサンプリング
+2. **kuresampler の依存**: utaupy / send2trash / colored-traceback / PyRwu / PyWavTool / PyUtauCli / usfgan をルート環境に入れるか (usfgan は setup.py が distutils/pip を使い要修正。utaupy / PyRwu / PyUtauCli は導入済み)
+3. **enunu_training_kit**
+   - 既定 vocoder config `etk_hn_usfgan_sr48k_schedulefree.yaml` の `resume: 143471` を消すか (新規ユーザーの stage 11 が学習せず終了する)
+   - 依存 (natsort, pydub, audioop-lts, HN-UnifiedSourceFilterGAN) をルート環境に入れるか
+   - requirements.txt の参照先 `@enunu-python312` fork をどうするか (push / 参照先変更)
+   - fork の float32 出力 (1e826e1) を local nnsvs に移植するか
+4. **ParallelWaveGAN**: kan-bayashi master の 37 commit (black 適用等) を取り込むか
+5. **PyRwu / PyUtauCli**: 各 `CHANGES.md` の要確認 7 件ずつ
+6. **namine_ritsu で nucleus_timing を本採用するか** (optimizer 比較で CV 母音 MAE 22.5 → 17.6–17.9 ms。母音始まりノートは悪化)
+7. **次の実験の着手指示** (承認済み・順番待ち): 前後関係の調整モデル、layer-0/1 直接学習、K=64 vs 128、neural vocoder の llsm 対応
+
+---
+
 ## TODOs
 
 - [x] ルートに `pyproject.toml` (Python 3.15, dev: ruff / ty / pytest) を作成し `uv sync` 済み (2026-12-05)
@@ -146,7 +165,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 - eval (1 曲) の位相・PSDRES 指標: `.temp/eval_llsm_phase_dev.txt`。best_loss と latest はほぼ同等
   - 位相: harmonic SNR 7.5 dB (LF baseline 1.6)、phase_dist 1–2 kHz 0.23 (LF 0.66)、4 kHz 以上は LF と同程度 (未学習)
-  - PSDRES: 変動の分散比 0.08–0.13 (平滑化が強い)、acf_dist は all-mean より悪い → 生成方式 (a/b/c) の user 判断待ち (推奨 b)
+  - PSDRES: 変動の分散比 0.08–0.13 (平滑化が強い)、acf_dist は all-mean より悪い → 生成方式は「ユーザー判断依頼事項」1
 
 - recipe: `nnsvs/recipes/nit-song070/dev-48k-llsm` (64153a6)。acoustic `acoustic_nnsvs_llsm_multi_ar_f0` (stream [60,1,1,215], 46.6M params), timelag/duration は `*_vp_mdn`、各 100 epoch。train 25 / dev 5 / eval 1 曲
 - 実行: `PATH=<root>/.venv/bin:$PATH bash run.sh --stage 2 --stop-stage 6`、log は `.temp/dev_llsm.log`。GPU/multiprocessing のため sandbox 外で実行
@@ -156,8 +175,8 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] stage 4 acoustic: 約 7 分/epoch (train 17 batch × 約 20 秒 + dev 約 1 分) → 100 epoch で約 11-12 時間、2026-12-06 朝 6 時頃完了見込み
   - 遅さの原因 (推定): F0 の `BiLSTMResF0NonAttentiveDecoder` が reduction 4 で時間方向に逐次計算。GPU 使用率 24%。dev-48k-world と同構成なので llsm 固有ではない
 - [ ] stage 5-6 合成 (config は `*_eval_checkpoint: latest.pth`)
-- [ ] 評価: `utils/eval_llsm_phase.py` で `best_loss.pth` と `latest.pth` を比較 (位相は LF baseline 比、PSDRES は全平均 baseline 比)。dev は 5 曲で loss がぶれやすく、loss は全 stream 合計で位相品質と一致しないため指標で選ぶ
-- [ ] 評価後: PSDRES 生成方式 (a) GV/MS postfilter (b) 帯域ごと std と AR を予測しサンプリング (推奨) (c) MDN サンプリング を決定
+- [x] 評価: `utils/eval_llsm_phase.py` で `best_loss.pth` と `latest.pth` を比較 (位相は LF baseline 比、PSDRES は全平均 baseline 比)。dev は 5 曲で loss がぶれやすく、loss は全 stream 合計で位相品質と一致しないため指標で選ぶ
+- [ ] 評価後 (→ ユーザー判断依頼事項 1): PSDRES 生成方式 (a) GV/MS postfilter (b) 帯域ごと std と AR を予測しサンプリング (推奨) (c) MDN サンプリング を決定
 - [ ] 後日 (承認済み): layer-0/1 直接学習、K=64 vs 128 比較。neural vocoder の llsm 対応は user 指示待ち
 - early stopping は全モデル未実装 (best_loss.pth と latest.pth を保存するのみ)。必要なら patience 方式を追加可能 (user 未決定)
 - 次の話題 (user): timelag / duration モデルの仕様変更の議論
@@ -206,30 +225,30 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [x] ベース: ローカル `dev` を origin/refactor-wavtool-roundings (最新、main ⊂ dev ⊂ BatchRenderer ⊂ これ の一直線) から作成。origin/dev へ fast-forward 可
 - [x] ruff / ty の解消 (f3fb23d、`convert.nnsvs_to_world` の無声区間 f0 未初期化バグも修正)、3.15 対応 (5607c73: numpy 要件を python_version で分岐、smoke test 13 件)
 - [x] CPU で E2E (resampler / wavtool / unified_engine) を確認
-- [ ] 依存をルート環境に追加するか決定待ち (utaupy, send2trash, colored-traceback, PyRwu, PyWavTool, PyUtauCli, usfgan)。PyUtauCli (サブパッケージが入らない) と usfgan (setup.py が pip/distutils を使う) はそのままでは install 不可。現在は `.temp/kuresampler_deps` 等で代用。ty root に `"kuresampler"` 追加が必要
+- [ ] (→ ユーザー判断依頼事項 2) 依存をルート環境に追加するか決定待ち (utaupy, send2trash, colored-traceback, PyRwu, PyWavTool, PyUtauCli, usfgan)。PyUtauCli (サブパッケージが入らない) と usfgan (setup.py が pip/distutils を使う) はそのままでは install 不可。現在は `.temp/kuresampler_deps` 等で代用。ty root に `"kuresampler"` 追加が必要
 - [ ] Windows 確認: 3.12 embed で requirements (numpy<2)、UTAU からの実呼び出し、server、CUDA、`kuresampler.py` 経路、`~/.config/ruff/ruff.toml` の有無
 
 ### enunu_training_kit (branch: dev, 2026-12-05)
 
 - [x] ruff / ty / pytest 0 件 (f7c1054, 8372d96, a7008bb)。3.15 対応 (`ETK_PYTHON` で Python 差し替え、requirements を環境マーカーで分岐、`synthesis.dtype` 欠落と `-m` 抜けを修正、nnsvs-generate 依存の generate.sh を削除)。CPU smoke run: stage 0-4, 9, 99 OK
-- [ ] nnsvs 修正: `bin/synthesis.py` の `torch.load` 3 か所と `_common/spsvs/clean_checkpoint_state.py` に `weights_only=False` がなく、schedulefree の optimizer state を含む checkpoint で stage 6 が UnpicklingError
-- [ ] user 判断: 既定 vocoder config `etk_hn_usfgan_sr48k_schedulefree.yaml` の `resume: 143471` が残り、新規ユーザーの stage 11 が学習せず終了
-- [ ] 依存追加 (root 環境): utaupy, natsort, pydub, audioop-lts, HN-UnifiedSourceFilterGAN (local, branch nnsvs-etk, setup.py が distutils/pip 使用)。現在は `.temp/etk_deps` で代用
-- [ ] fork (enunu-python312) の float32 出力 (1e826e1) が local nnsvs に未移植
-- [ ] requirements.txt は `@enunu-python312` fork を参照したまま (push するか参照先を変えるか user 判断)
+- [x] (nnsvs 605ae0f) nnsvs 修正: `bin/synthesis.py` の `torch.load` 3 か所と `_common/spsvs/clean_checkpoint_state.py` に `weights_only=False` がなく、schedulefree の optimizer state を含む checkpoint で stage 6 が UnpicklingError
+- [ ] (→ 判断 3) 既定 vocoder config `etk_hn_usfgan_sr48k_schedulefree.yaml` の `resume: 143471` が残り、新規ユーザーの stage 11 が学習せず終了
+- [ ] (→ 判断 3) 依存追加 (root 環境): utaupy, natsort, pydub, audioop-lts, HN-UnifiedSourceFilterGAN (local, branch nnsvs-etk, setup.py が distutils/pip 使用)。現在は `.temp/etk_deps` で代用
+- [ ] (→ 判断 3) fork (enunu-python312) の float32 出力 (1e826e1) が local nnsvs に未移植
+- [ ] (→ 判断 3) requirements.txt は `@enunu-python312` fork を参照したまま (push するか参照先を変えるか user 判断)
 - 所見 (未変更): timelag 256/2 layers/dropout 0.6、duration VP 5 layers/256 と大きめ。RAdamScheduleFree lr 0.01 は高め、weight_decay 不揃い、ExponentialLR(gamma=1.0) は無意味。acoustic は embed_dim null・音素 index 終端 106 が `vy` を含まない。uSFGAN の D 41M に対し G 2.4M。`check_lab_files` の閾値比較バグ疑い等
 - 注意: 並行作業で CPU/メモリが逼迫し、acoustic 学習が一時 20 s/it → 60-80 s/it に低下 (プロセスは生存)
 
 ### 保留・順番待ち (2026-12-05)
 
 - [x] utaupy / PyUtauCli / PyRwu を root 環境に editable で追加
-- [ ] PyUtauCli / PyRwu: Opus subagent 作業中 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
+- [x] PyUtauCli / PyRwu: Opus subagent 完了 (3.15、lint/test、明らかな計算誤りは修正して各 repo の CHANGES.md に記載、PyUtauCli の packaging 修正)
 - [x] AdamCScheduleFreePlusPaper 対応 (nnsvs 486502f: upstream 70785b5 を vendoring、`train_util.optimizer_step()` で step_func 対応、AMP 経路は未対応 / wavehax 39e1afe) と比較実験 (namine_ritsu Normal 49 曲、1000 epoch、結果 `.temp/timing/optimizer_comparison.md`)
   - CV 母音 MAE (best_loss): Adam 17.9 / AdamW-SF 17.8 / RAdam-SF 17.6 / AdamC lr 0.01 17.7 ms (baseline 22.5)。精度は同等で、最良到達は Adam が最速。SF 2 種は最良後に過学習するので best_loss.pth 必須
   - AdamC の既定 lr 1.0 は発散、0.01 で安定だが収束は 3〜4 倍遅い (MDN の NLL が負になり Polyak step の前提と合わない可能性)
   - 未調査: 母音始まりノートの MAE が baseline 18.4 → 22〜23 ms に悪化
 - weights_only=False 修正 (nnsvs 605ae0f)。pytest 586 passed / 1 failed (`test_mdn_get_most_probable_sigma_and_mu`、今回の変更前からの失敗)
-- [ ] acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
+- [x] (605ae0f) acoustic 学習終了後: nnsvs `bin/synthesis.py` と `_common/spsvs/clean_checkpoint_state.py` の `torch.load` に `weights_only=False` を追加 (enunu_training_kit の stage 6 対策)
 
 ### PyRwu / PyUtauCli (branch: dev, 2026-12-06)
 
@@ -240,9 +259,9 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 ### ParallelWaveGAN (branch: dev, 2026-12-06)
 
-- [x] PR#1 (nnsvs/ParallelWaveGAN の nnsvs branch との同期) を merge (f20b22b、conflict は pqmf.py の空行のみ)。dev は nnsvs/nnsvs に 0 behind。kan-bayashi master の 37 commit (black 適用等) は未取り込み (要判断)
+- [x] PR#1 (nnsvs/ParallelWaveGAN の nnsvs branch との同期) を merge (f20b22b、conflict は pqmf.py の空行のみ)。dev は nnsvs/nnsvs に 0 behind。kan-bayashi master の 37 commit (black 適用等) は未取り込み (→ 判断 4)
 - [x] 3.15 対応、ruff / ty 0 (PWG と nnsvs)、pytest 121 passed (e2c4192..2839be6)。Dataset の Manager pickle バグ (nnsvs 4180f03 と同じ) を修正。hifigan `remove_parametrizations` の TypeError 等の既存バグ修正。nnsvs の PWG config 12 本で出力が修正前と完全一致
-- [ ] **user 作業: GitHub へ push** (推奨 `cd ParallelWaveGAN && git push origin dev:nnsvs`、fast-forward で PR#1 が merged になる)
+- [x] **user 作業: GitHub へ push** (2026-12-06 user 完了) (推奨 `cd ParallelWaveGAN && git push origin dev:nnsvs`、fast-forward で PR#1 が merged になる)
 - [ ] nnsvs config の既存不整合: `train_parallel_wavegan/hn-sinc-hifigan_sr24k_pwgD_test.yaml` の `melf0vuv` (存在しない引数)、`hn-sinc-hifigan_sr48k_pwgD_test.yaml` の forward 失敗 (jp/zh)
 - [ ] Windows: editable install、pytest 121 件 (spawn)、nnsvs stage 10 (num_workers≥2, allow_cache)、egs の symlink 23 件
 - [x] root 環境: ParallelWaveGAN・utaupy・PyRwu・PyUtauCli をローカル editable に (PyUtauCli の git PyRwu 要求は `override-dependencies` で local に置換、PyWavTool は git)。注意: root を cwd にすると `PyRwu/` dir が namespace package として優先される
