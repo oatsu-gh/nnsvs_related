@@ -1757,7 +1757,7 @@ requires-dist = [
     { name = "nnsvs", extras = ["dev"], editable = "nnsvs" },
     { name = "parallel-wavegan", editable = "ParallelWaveGAN" },
     { name = "pydub" },
-    { name = "pyllsm2", editable = "Python-Wrapper-for-Llsm2-Vocoder" },
+    { name = "pyllsm2", editable = "pyllsm2" },
     { name = "pyrwu", editable = "PyRwu" },
     { name = "pyutaucli", editable = "PyUtauCli" },
     { name = "pywavtool", editable = "PyWavTool" },
@@ -2457,7 +2457,7 @@ wheels = [
 [[package]]
 name = "pyllsm2"
 version = "0.2.0"
-source = { editable = "Python-Wrapper-for-Llsm2-Vocoder" }
+source = { editable = "pyllsm2" }
 dependencies = [
     { name = "cffi" },
     { name = "numpy" },

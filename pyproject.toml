@@ -63,7 +63,7 @@ pyworld = { git = "https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocod
 wavehax = { path = "wavehax", editable = true }
 # nnsvs 用 fork (oatsu-gh/ParallelWaveGAN, branch dev) をローカルで使う
 parallel-wavegan = { path = "ParallelWaveGAN", editable = true }
-pyllsm2 = { path = "Python-Wrapper-for-Llsm2-Vocoder", editable = true }
+pyllsm2 = { path = "pyllsm2", editable = true }
 nnsvs = { path = "nnsvs", editable = true }
 # kuresampler の依存 (ローカルの oatsu-gh repo を使う)
 utaupy = { path = "utaupy", editable = true }
@@ -83,7 +83,7 @@ markers = ["slow: 学習などを含む時間のかかるテスト"]
 root = [
     "wavehax",
     "nnsvs",
-    "Python-Wrapper-for-Llsm2-Vocoder",
+    "pyllsm2",
     "ParallelWaveGAN",
     "PyRwu",
     "PyUtauCli",
