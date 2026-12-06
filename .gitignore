@@ -8,23 +8,29 @@ DEBUGLOG.md
 .venv/
 
 # 各ライブラリは独立した git リポジトリ
-/nnsvs/
-/wavehax/
-/Python-Wrapper-for-Llsm2-Vocoder/
-/libllsm2/
-/HN-UnifiedSourceFilterGAN/
-/ParallelWaveGAN/
+/ENUNU/
 /enunu_training_kit/
+/HN-UnifiedSourceFilterGAN/
+/libllsm2/
+/libllsm2-*/
+/nnsvs/
+/ParallelWaveGAN/
 /kuresampler/
-/utaupy/
+/kuresampler2/
+/Python-Wrapper-for-Llsm2-Vocoder/
+/pyllsm2/
+/ciglet/
 /PyUtauCli/
 /PyRwu/
 /PyWavTool/
+/utaupy/
+/wavehax/
 
 # 一時ファイル・キャッシュ・個人設定
 /.temp/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 .claude/settings.local.json
 
 # sandbox が作る空の placeholder
