@@ -19,6 +19,7 @@
 | ⚠   | `FFConvLSTM` / `ResSkipF0FFConvLSTM` が `bidirectional` 引数に従う | e92c881 | 従来は常に双方向だった。既定値は `True` のままなので、既存の config と checkpoint は同じ動作                                                                                                         |
 | ⚠   | `segment_labels` が末尾の無音を落とさない                          | 7362406 | 末尾の無音を必ず 1 つの segment として出す。使用箇所は svs.py の分割合成だけで、学習データには影響しない                                                                                             |
 | ⚠   | `fit_scaler` に `min_std` (標準偏差の下限) を追加                  | 6c2e186 | opt-in。既定は無効で、使うのは llsm だけ                                                                                                                                                             |
+| ⚠   | 学習中の進捗表示 (PR #1 から移植) | af525ab, 6d2e944 | `nnsvs-train*` の log を `logging_redirect_tqdm` で tqdm 経由に出し、epoch bar は緑。diffusion の sampling bar は終了後に消える (`leave=False`)。`train_postfilter` は出力 shape 不一致を即 ValueError にする |
 
 ## 2. 追加機能
 
@@ -30,14 +31,17 @@
 | ➕  | 依存の extra `llsm`                                | 6c2e186          | `pip install nnsvs[llsm]` で pyllsm2 が入る。**pyllsm2 は GPL-3 なので optional にした**                                                                                                                                                                                                                                      |
 | ➕  | recipe `nit-song070/test-48k-llsm`、`dev-48k-llsm` | 6c2e186, 64153a6 | llsm 用。`dev-48k-llsm` は AR-F0 multistream で、postfilter はない                                                                                                                                                                                                                                                            |
 | ➕  | 学習時の評価で llsm の指標を記録                   | 6c2e186          | `eval_llsm_model` が位相と PSDRES の指標を出す                                                                                                                                                                                                                                                                                |
-| ➕  | llsm の PSDRES 揺らぎ統計 (`psdres_stats`) | 43eafb1 | opt-in (既定 false で従来と同じ)。src に帯域ごとの log std と AR(2) 反射係数 (18 次元) を追加し、合成時に AR(2) 過程で揺らぎを sampling して予測 PSDRES に加える (`seed` 指定可)。解析合成 (`anasyn`) と参照の decode では sampling しない |
+| ➕  | llsm の PSDRES 揺らぎ統計 (`psdres_stats`)         | 43eafb1          | opt-in (既定 false で従来と同じ)。src に帯域ごとの log std と AR(2) 反射係数 (18 次元) を追加し、合成時に AR(2) 過程で揺らぎを sampling して予測 PSDRES に加える (`seed` 指定可)。解析合成 (`anasyn`) と参照の decode では sampling しない                                                                                    |
+| ➕  | `synthesis.float_on_clip` (PR #1 から移植) | 479139f | opt-in (既定 false で従来と同じ)。peak が (1, 10] の波形を int16 に cast せず float32 の wav で書く (従来の cast ではほぼ無音になる) |
+| ➕  | parametrized weight_norm の uSFGAN checkpoint を読める | 2b0bc21 | `load_vocoder` が `parametrizations.weight.original0/1` を `weight_g/v` に変換する |
+| ➕  | Windows で `prepare_voc_features` が symlink の代わりに copy する | d572cd0 | symlink に管理者権限が要るため |
 
 ## 3. 削除
 
-|     | 変更                                                    | commit  | 理由・代替                                                                                                                                                                                                                 |
-| --- | ------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ➖  | `nnsvs-generate` (`bin/generate.py` と `conf/generate`) | e59ecbb | 削除済みの `NpyFileSource` に依存していて壊れており、どの recipe も使っていなかった。代わりに `nnsvs-synthesis` と `nnsvs-gen-static-features` を使う                                                                      |
-| ➖  | repo 内の symlink の廃止 (撤回済み)                      | e0ad236, 8123815 | e0ad236 で実体のコピーに置き換えたが、8123815 で symlink に戻した。**Windows では Developer Mode を有効にし、`git config core.symlinks true` を設定してから clone / checkout すること** (既存 clone は設定後に `git checkout -- .` し直す)。`tests/test_symlinks.py` が切れた symlink がないことを検査する |
+|     | 変更                                                    | commit           | 理由・代替                                                                                                                                                                                                                                                                                                 |
+| --- | ------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ➖  | `nnsvs-generate` (`bin/generate.py` と `conf/generate`) | e59ecbb          | 削除済みの `NpyFileSource` に依存していて壊れており、どの recipe も使っていなかった。代わりに `nnsvs-synthesis` と `nnsvs-gen-static-features` を使う                                                                                                                                                      |
+| ➖  | repo 内の symlink の廃止 (撤回済み)                     | e0ad236, 8123815 | e0ad236 で実体のコピーに置き換えたが、8123815 で symlink に戻した。**Windows では Developer Mode を有効にし、`git config core.symlinks true` を設定してから clone / checkout すること** (既存 clone は設定後に `git checkout -- .` し直す)。`tests/test_symlinks.py` が切れた symlink がないことを検査する |
 
 ## 4. バグ修正 (本来の仕様どおりに直したもの)
 
@@ -61,6 +65,7 @@
   - `opencpop2nnsvs` で `utt_id` が未定義だった。
   - NEUTRINO 互換の `run_api` のエラー処理を直した。
   - test recipe の config 名を直した。
+- **checkpoint の読込 (2b0bc21):** schedulefree の optimizer state を含む checkpoint を、学習の resume と `gen_static_features` が torch>=2.6 で読めなかった (`weights_only=False` にした)。
 
 ## 5. 環境・互換性 (仕様は変わらない)
 
