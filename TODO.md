@@ -323,3 +323,9 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
   2. 調査: llsm 単体での V/UV 判定 (音素別統計 nit/ritsu、D4C 比較) → `.temp/audit/llsm_vuv.md`。閾値は user と再相談
   3. etk: llsm+wavehax 経路移植、requirements→pyproject、in_ph null、acoustic ES は非 diffusion のみ (patience 30)、nucleus_timing ずれ補正を曲単位、ES 時 nepochs 1000、stage5 bat、bat errorlevel 停止、world/llsm の CPU smoke
 - 完了済み: pyllsm2 の古い .so/.pyd 削除・再 build (tests 69 passed)、kuresampler2 は .venv-py314 で 312 passed
+
+### V/UV (llsm hnr_w4k) 設計案 (2026-12-07、実装は user 承認待ち)
+
+- 閾値は学習データから自動算出 (`vuv_threshold: auto | <dB>`)。train の母音 (a i u e o N) 中心部 (境界 ±3 frame 除外) の hnr_w4k の下位分位で決める。有声率 100/99.5/99 % を比較済み (`.temp/audit/vuv_vowel_pct.py`)。100 % は外れ値に支配されて不可、推奨 99.5 % (nit 6.8 dB / ritsu 17.1 dB)
+- 大文字母音 (A I U E O) は無声として扱う (user 指示): ラベルで強制的に無声にし、閾値統計では無声側の基準に使う (nit/ritsu には 0 件)
+- f0: 外れ値 (有声区間内の median 7 から 100 cent 超) のフレームだけを median で置換し、他は不変。20 Hz LPF は残す (要確認)
