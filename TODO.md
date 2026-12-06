@@ -241,7 +241,7 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 - 完了: float32 出力を既定 on (nnsvs 8ee0256, `synthesis.float_on_clip: true`)。PR#1 取り込み済み
 - [x] (nnsvs 8d1fe11, etk 1180406, root f82068a、pytest 553 passed) 中断中 1: hed から in_ph_start/end_idx 自動算出 (null → 自動、数値は hed と不一致なら停止、推論は model.yaml の数値で互換) + etk config 修正 (102→103, 106→107)。状態 `.temp/status_hed_auto_idx.md`
-- 中断中 2: AdamC-SF+ を Laplace / L1 構成で再評価 (ritsu、CPU)。学習は走行継続、評価は未。状態 `.temp/status_adamc_laplace.md`
+- [x] (結果 `.temp/timing/optimizer_comparison.md` Laplace 構成節: AdamC-SF+ は既定 lr で発散/停滞、lr 0.1 で最良だが要調整 → 利点なし。Adam 継続) 中断中 2: AdamC-SF+ を Laplace / L1 構成で再評価 (ritsu、CPU)。学習は走行継続、評価は未。状態 `.temp/status_adamc_laplace.md`
 - 再開手順: 上記 status md を各 agent (または新規 Opus subagent) に渡して再開
 
 ### kuresampler (branch: dev, 2026-12-05)
