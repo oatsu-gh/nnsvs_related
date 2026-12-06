@@ -333,3 +333,9 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - ラベル境界補正: DB を問わず全データに適用する「学習しやすいラベルへの補正」として設計 (調査中 `.temp/audit/label_shift/`)
 - [x] etk llsm CPU smoke: stage 1-5, 9, 11, 14, 6, 99 全通過 (nnsvs b1a96ce / 7031547 で全無声発話の encode 修正後)。ログ `.temp/etk_llsm_smoke_*.log`
 - ラベル境界補正 (user 決定 2026-12-07): 各境界ごとに HNR で見直す (一律オフセット不可)。V→無声C、無声C→V、pau↔V が対象で C→V も動かす (nucleus_timing が吸収)。音素長下限 1 frame。固定上限より「元に近いほど有利」なスコア (contrast/√d 等) を比較中 (`.temp/audit/label_shift/report.md` 追記2)
+
+## 進捗: llsm V/UV・F0 (nnsvs dev ada71f3..b8e4f34, etk dev 2253e76)
+
+- 実装済み: F0 外れ値 median、HNR V/UV (大文字母音は無声)、`nnsvs-fit-llsm-vuv` (閾値と F0 margin を auto)、recipe/etk の stage 1 組み込み。
+- 未解決: F0 margin の auto は広い範囲 harvest の octave 誤りで [14, 10] と大きい。要検討。
+- ラベル境界補正 方式決定 (user): B2 = 元ラベル基準の発話単位 DP、各境界を最近傍の HNR 閾値交差 (2 frame 持続、探索 ±200 ms) へ、順序保持・音素 ≥1 frame・縮み比 ≥0.3。h/f も同じ扱い (リツで 25% 残る、聴感確認待ち)。下限 0.4 以上は効果消失。kodoku DB で妥当性調査中 (report.md 追記5)。実装は V/UV 実装後、etk finalize_lab の前に新段、既定 off
