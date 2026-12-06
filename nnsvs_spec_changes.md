@@ -21,6 +21,7 @@
 | ⚠   | `fit_scaler` に `min_std` (標準偏差の下限) を追加                  | 6c2e186 | opt-in。既定は無効で、使うのは llsm だけ                                                                                                                                                             |
 | ⚠   | 学習中の進捗表示 (PR #1 から移植) | af525ab, 6d2e944 | `nnsvs-train*` の log を `logging_redirect_tqdm` で tqdm 経由に出し、epoch bar は緑。diffusion の sampling bar は終了後に消える (`leave=False`)。`train_postfilter` は出力 shape 不一致を即 ValueError にする |
 | ⚠   | timing 学習 (`train.py`) に early stopping を追加 | 73d5b82 | `train.early_stopping` (patience / min_delta / restore_best)。未記載や patience null・0 なら従来どおり。`restore_best: true` なら終了時に `latest.pth` を `best_loss.pth` で上書きする。DDP は rank 0 の判定に従う。recipe conf に `myconfig_earlystop` (myconfig を継承、patience 150) を追加し、nit-song070/dev-48k-llsm と `run_nucleus_timing.sh` の既定をこれにした。patience は StepLR の step_size より大きくする |
+| ⚠   | wavehax 推論の F0 を無声区間で 0 にする | 71bfbc9 | `predict_waveform` の wavehax 分岐が連続 F0 を渡しており、学習 (`use_continuous_f0: false`、無声は 0) と食い違っていた。vuv < `vuv_threshold` を 0 にする。WORLD 特徴量でも同じで、**既存の wavehax checkpoint の合成結果が変わる** |
 
 ## 2. 追加機能
 
@@ -37,6 +38,7 @@
 | ➕  | `synthesis.float_on_clip` (PR #1 から移植) | 479139f | opt-in (既定 false で従来と同じ)。peak が (1, 10] の波形を int16 に cast せず float32 の wav で書く (従来の cast ではほぼ無音になる) |
 | ➕  | parametrized weight_norm の uSFGAN checkpoint を読める | 2b0bc21 | `load_vocoder` が `parametrizations.weight.original0/1` を `weight_g/v` に変換する |
 | ➕  | Windows で `prepare_voc_features` が symlink の代わりに copy する | d572cd0 | symlink に管理者権限が要るため |
+| ➕  | llsm 特徴量を wavehax vocoder で合成できる | 71bfbc9 | aux は `[hmc, src]` (275、`psdres_stats` なら 293)。`utils/nnsvs2wavehax.py --feature_type llsm`、`prepare_voc_features.sh` / `scaler_joblib2npy_voc.py` の llsm 対応、config `train_wavehax/{data/nnsvs_llsm_sr48k(_test), generator/nnsvs_llsm(_psdres_stats)_wavehax_sr48k}`、synthesis 設定 `llsm_gv_wavehax` を追加。SPSVS の `vocoder_type=auto` は vocoder が Wavehax なら wavehax、なければ llsm |
 
 ## 3. 削除
 
