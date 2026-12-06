@@ -9,7 +9,7 @@ Python のタスクが終わったら、対象 project に対して以下を実�
 
 ## 手順
 
-1. 対象 project (例: `wavehax`, `nnsvs`, `Python-Wrapper-for-Llsm2-Vocoder`) を決める。コマンドはルート (`nnsvs_related`) の uv 環境で実行する。
+1. 対象 project (例: `wavehax`, `nnsvs`, `kuresampler2`) を決める。コマンドはルート (`nnsvs_related`) の uv 環境で実行する。
 
    ```bash
    uv run ruff check <project>
