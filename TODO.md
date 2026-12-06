@@ -339,3 +339,5 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - 実装済み: F0 外れ値 median、HNR V/UV (大文字母音は無声)、`nnsvs-fit-llsm-vuv` (閾値と F0 margin を auto)、recipe/etk の stage 1 組み込み。
 - 未解決: F0 margin の auto は広い範囲 harvest の octave 誤りで [14, 10] と大きい。要検討。
 - ラベル境界補正 方式決定 (user): B2 = 元ラベル基準の発話単位 DP、各境界を最近傍の HNR 閾値交差 (2 frame 持続、探索 ±200 ms) へ、順序保持・音素 ≥1 frame・縮み比 ≥0.3。h/f も同じ扱い (リツで 25% 残る、聴感確認待ち)。下限 0.4 以上は効果消失。kodoku DB で妥当性調査中 (report.md 追記5)。実装は V/UV 実装後、etk finalize_lab の前に新段、既定 off
+- [ ] (進行中 2026-12-07 夜、user 就寝) kodoku で HNR 閾値が -38〜+9 dB と低すぎ B2 補正が無効 → 原因調査とロバスト閾値 R1-R5 比較中 (report.md 追記6)。結果次第で nnsvs fit_llsm_vuv の閾値算出を差し替え。f0 margin auto (nit で [14,10] と過大) は kodoku 分布を見て決める (推奨 p1/p99+1 半音)
+- nnsvs 実装済み (未 push): ada71f3 83154a0 0cbebfa b8e4f34、etk 2253e76 (llsm V/UV・外れ値置換・auto fit)
