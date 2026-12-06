@@ -19,6 +19,7 @@ dependencies = [
     "natsort",
     "pydub",
     "audioop-lts",
+    "ruamel-yaml>=0.19.1",
 ]
 
 [dependency-groups]
@@ -28,6 +29,7 @@ dev = [
     "nodejs-wheel>=24.19.0",
     "praat-parselmouth>=0.4.7",
     "pytest",
+    "pytest-asyncio>=1.5.0",
     "ruff",
     "tensorboard>=2.20.0",
     "ty",
