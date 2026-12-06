@@ -315,3 +315,11 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 - [ ] 要判断: noise_texture `PSD_CLAMP=6` (L2R 値) が大音量フレームを削り -0.7 dB バイアス (100 で解消)、layer1 合成で edc がほぼ無効、harvest の長尺 OOM、layer0.c の未修正切り捨て 3 件 (196/218/331)
 - [ ] user: `sudo apt install build-essential` 後に .venv-py314 で kuresampler2 全テスト
 - [x] nnsvs 667eb14 (`encode_eenv`: edc≤1e-12→0、|z|≤1.5、interp_unvoiced 前。akai_kutsu ch3 max 4.3e15→1.5)。kuresampler2 f50d0d0 (B flag の edc ゲイン削除)、d9e4bdd (texture 後に雑音パワーを ±75ms 窓で補正、平均 -0.035 dB、±3 dB 内)
+
+### 中断・再開メモ (2026-12-06 23:40、トークン残少のため)
+
+- 実行中の agent (止まっていたら .temp/audit/ と各 repo の git log で進捗確認して再開):
+  1. nnsvs: llsm 選択時に不要な dump を skip + hmc/phase 解析を平滑化後 f0 に揃える (re-dump 必要、changes.md ⚠)
+  2. 調査: llsm 単体での V/UV 判定 (音素別統計 nit/ritsu、D4C 比較) → `.temp/audit/llsm_vuv.md`。閾値は user と再相談
+  3. etk: llsm+wavehax 経路移植、requirements→pyproject、in_ph null、acoustic ES は非 diffusion のみ (patience 30)、nucleus_timing ずれ補正を曲単位、ES 時 nepochs 1000、stage5 bat、bat errorlevel 停止、world/llsm の CPU smoke
+- 完了済み: pyllsm2 の古い .so/.pyd 削除・再 build (tests 69 passed)、kuresampler2 は .venv-py314 で 312 passed
