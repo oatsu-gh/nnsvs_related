@@ -255,8 +255,8 @@ Written by AI agents ↓ (Allowed to edit if you need): TODO の進捗状況を�
 
 - 方針: `kuresampler2/Plan.md` (継承中心、monkeypatch は `backend.server.Resampler` のみ。上流ファイル無変更)
 - [x] Plan.md (fc47711)、upstream remote、root ty root (1d3e051)。root `.gitignore` の `/kuresampler2/` 追記は user の未 commit 変更と同居のため未 commit
-- [ ] (agent 作業中) 骨組み: config / patch / timing / resampler (llsm debug 合成) / server / contract・timing・UTAU 3 パターンテスト
-- [ ] (agent 作業中) L2R layer1 DSP 移植: stretch / pitch / noise_texture / flags
+- [x] 骨組み: config / patch / timing / resampler (llsm debug 合成) / server / contract・timing・UTAU 3 パターンテスト (25 passed)。要判断: 48k 内部+44.1k I/O、flag 前キャッシュ、Harvest、beacon が hifiserver.py を指す
+- [x] L2R layer1 DSP 移植: stretch / pitch / noise_texture / flags / layer1_utils (21 passed)。要判断: F/T flag 解析、過渡部 protect マスク、g 倍率 /200、語尾 PSDRES 外れ値
 - [ ] 保留 (nnsvs・wavehax 本学習後): features (encode)、vocoder / models (wavehax)、wavtool 方式 2
 
 ### kuresampler (branch: dev, 2026-12-05)
